@@ -1,0 +1,193 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ChevronDown, Facebook, Instagram, Linkedin, Twitter, Youtube } from 'lucide-react';
+
+const FOOTER_COLUMNS = [
+  {
+    id: 'my-account',
+    title: 'My account',
+    links: [
+      { label: 'Sign in', to: '/login' },
+      { label: 'Create account', to: '/register' },
+      { label: 'My Orders', to: '/account/orders' },
+      { label: 'Account Details', to: '/account/details' },
+    ],
+  },
+  {
+    id: 'store-info',
+    title: 'Store Information',
+    links: [
+      { label: 'About us', to: '/info/about' },
+      { label: 'Contact us', to: '/contact' },
+      { label: 'Gift certificates', to: '/info/gift-certificates' },
+      { label: 'Our brands', to: '/info/brands' },
+      { label: 'Blog', to: '/blog' },
+      { label: 'Sitemap', to: '/info/sitemap' },
+    ],
+  },
+  {
+    id: 'customer-service',
+    title: 'Customer Service',
+    links: [
+      { label: 'About your order', to: '/info/delivery' },
+      { label: 'Returns & Warranty', to: '/info/returns' },
+      { label: 'Wishlist', to: '/wishlist' },
+      { label: 'Comparison list', to: '/compare' },
+    ],
+  },
+];
+
+export default function Footer() {
+  const [openMobileId, setOpenMobileId] = useState('my-account');
+
+  const toggleSection = (id) => {
+    setOpenMobileId((prev) => (prev === id ? null : id));
+  };
+
+  return (
+    <footer className="bg-white border-t border-gray-200 mt-14">
+      <div className="dt-container py-10">
+        {/* Desktop 4-Column Grid matching Dukatech Footer */}
+        <div className="hidden md:grid md:grid-cols-4 gap-8">
+          {FOOTER_COLUMNS.map((col) => (
+            <div key={col.id}>
+              <h3 className="text-[14px] font-bold text-gray-900 mb-3.5">{col.title}</h3>
+              <ul className="space-y-2.5 text-[13px] text-gray-500">
+                {col.links.map((link) => (
+                  <li key={link.label}>
+                    <Link
+                      to={link.to}
+                      className="hover:text-[#1B4289] transition-colors"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          <div>
+            <h3 className="text-[14px] font-bold text-gray-900 mb-3.5">Contact us</h3>
+            <ul className="space-y-2 text-[13px] text-gray-500 leading-relaxed">
+              <li>Tech Hub Plaza M2,</li>
+              <li>Kimathi Way, Nairobi</li>
+              <li className="font-medium text-gray-700">+254 700 123 456</li>
+              <li>Mon–Fri 8:00a.m – 5:30p.m</li>
+              <li>Sat 9:00a.m – 2:30p.m</li>
+              <li>
+                <a
+                  href="mailto:hello@dukatech-store.example"
+                  className="hover:text-[#1B4289] transition-colors"
+                >
+                  hello@dukatech-store.example
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Mobile Expandable Accordions matching step_63_shot_4 */}
+        <div className="md:hidden divide-y divide-gray-200 border-b border-gray-200">
+          {FOOTER_COLUMNS.map((col) => {
+            const isOpen = openMobileId === col.id;
+            return (
+              <div key={col.id} className="py-3">
+                <button
+                  type="button"
+                  onClick={() => toggleSection(col.id)}
+                  className="w-full flex items-center justify-between text-left text-[14px] font-bold text-gray-900 py-1 cursor-pointer"
+                >
+                  <span>{col.title}</span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-gray-500 transition-transform ${
+                      isOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <ul className="pt-2 pb-1 space-y-2 text-[13px] text-gray-600">
+                    {col.links.map((link) => (
+                      <li key={link.label}>
+                        <Link to={link.to} className="block py-0.5 hover:text-[#1B4289]">
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+
+          <div className="py-3">
+            <button
+              type="button"
+              onClick={() => toggleSection('contact-us')}
+              className="w-full flex items-center justify-between text-left text-[14px] font-bold text-gray-900 py-1 cursor-pointer"
+            >
+              <span>Contact us</span>
+              <ChevronDown
+                className={`w-4 h-4 text-gray-500 transition-transform ${
+                  openMobileId === 'contact-us' ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+            {openMobileId === 'contact-us' && (
+              <ul className="pt-2 pb-1 space-y-1.5 text-[13px] text-gray-600">
+                <li>Tech Hub Plaza M2, Kimathi Way, Nairobi</li>
+                <li>+254 700 123 456</li>
+                <li>Mon–Fri 8:00a.m – 5:30p.m • Sat 9:00a.m – 2:30p.m</li>
+                <li>hello@dukatech-store.example</li>
+              </ul>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Copyright & Social Row */}
+      <div className="border-t border-gray-200 bg-white">
+        <div className="dt-container py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12.5px] text-gray-400">
+          <p>&copy; {new Date().getFullYear()} DukaTech Electronics Storefront (Demo). All rights reserved.</p>
+          <div className="flex items-center gap-3">
+            <Link
+              to="/contact"
+              aria-label="Facebook"
+              className="w-8 h-8 rounded-full border border-gray-200 text-gray-500 hover:text-[#1B4289] hover:border-[#1B4289] flex items-center justify-center transition-colors"
+            >
+              <Facebook className="w-3.5 h-3.5" />
+            </Link>
+            <Link
+              to="/contact"
+              aria-label="Instagram"
+              className="w-8 h-8 rounded-full border border-gray-200 text-gray-500 hover:text-[#AC2629] hover:border-[#AC2629] flex items-center justify-center transition-colors"
+            >
+              <Instagram className="w-3.5 h-3.5" />
+            </Link>
+            <Link
+              to="/contact"
+              aria-label="Twitter"
+              className="w-8 h-8 rounded-full border border-gray-200 text-gray-500 hover:text-[#1B4289] hover:border-[#1B4289] flex items-center justify-center transition-colors"
+            >
+              <Twitter className="w-3.5 h-3.5" />
+            </Link>
+            <Link
+              to="/contact"
+              aria-label="YouTube"
+              className="w-8 h-8 rounded-full border border-gray-200 text-gray-500 hover:text-[#AC2629] hover:border-[#AC2629] flex items-center justify-center transition-colors"
+            >
+              <Youtube className="w-3.5 h-3.5" />
+            </Link>
+            <Link
+              to="/contact"
+              aria-label="LinkedIn"
+              className="w-8 h-8 rounded-full border border-gray-200 text-gray-500 hover:text-[#1B4289] hover:border-[#1B4289] flex items-center justify-center transition-colors"
+            >
+              <Linkedin className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

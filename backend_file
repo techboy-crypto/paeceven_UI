@@ -1,0 +1,421 @@
+# PROJECT: E-COMMERCE BACKEND – PHASE 0 API PLANNING & ARCHITECTURE
+
+## Project Overview
+
+I have completed the frontend of an electronics e-commerce website using React.js and Vite.
+
+The frontend is working correctly with dummy product data and localStorage-based functionality.
+
+Now I have decided to build the backend using:
+
+- Python
+- Django
+- Django REST Framework (DRF)
+- Generic Class-Based Views
+- PostgreSQL
+- JWT Authentication
+- Django ORM
+
+The frontend and backend will be separate applications.
+
+React will communicate with Django through REST APIs.
+
+## MOST IMPORTANT INSTRUCTION
+
+This is ONLY the planning and analysis phase.
+
+**DO NOT WRITE OR MODIFY ANY CODE.**
+
+Do not:
+- Create Django projects.
+- Create Django applications.
+- Create models.
+- Create serializers.
+- Create API views.
+- Create URL configurations.
+- Install packages.
+- Modify React files.
+- Delete or rename existing files.
+- Change frontend functionality.
+
+I want a complete technical blueprint before starting development.
+
+---
+
+# STEP 1: ANALYZE THE COMPLETE FRONTEND
+
+Inspect my entire existing React project.
+
+Understand the actual project structure, routes, pages, components, and functionality.
+
+Analyze the following areas:
+
+1. Homepage
+2. Header and navigation
+3. Mega menu
+4. Product categories
+5. Product listing
+6. Product details
+7. Product search
+8. Product filters
+9. Product sorting
+10. Shopping cart
+11. Wishlist
+12. Product comparison
+13. Checkout
+14. Login
+15. Registration
+16. Customer account
+17. Customer profile
+18. Address management
+19. Order history
+20. Blog listing
+21. Blog details
+22. Contact page, if present
+23. Other existing pages and features
+
+Do not assume that every feature listed above exists.
+
+Discover all actual pages and features from the source code.
+
+Identify which features currently use:
+- Dummy JavaScript data
+- React Context API
+- useState
+- localStorage
+- Static content
+- Frontend-only calculations
+
+Identify which features need backend integration.
+
+# STEP 2: PREPARE A COMPLETE PAGE INVENTORY
+
+Create a table containing:
+
+| No. | Page Name | Frontend Route | Main Features | Backend Required |
+|---|---|---|---|---|
+| 1 | Homepage | Actual route | Products, banners, categories | Yes |
+| 2 | Product Listing | Actual route | Filters, sorting, pagination | Yes |
+| 3 | Product Details | Actual route | Product information | Yes |
+
+Continue this for every actual page discovered in my project.
+
+Also identify reusable components that require backend data.
+
+# STEP 3: PREPARE A COMPLETE API INVENTORY
+
+This is the most important part.
+
+Calculate how many unique API endpoints are required for the complete website.
+
+Do not create unnecessary duplicate APIs for different pages if the same endpoint can serve multiple pages.
+
+For every API, provide:
+
+| No. | API Name | HTTP Method | API Endpoint | DRF View Class | Authentication | Purpose |
+|---|---|---|---|---|---|---|
+
+Use RESTful endpoint naming conventions.
+
+Examples:
+
+GET /api/v1/products/
+GET /api/v1/products/{id}/
+GET /api/v1/categories/
+POST /api/v1/auth/register/
+POST /api/v1/auth/login/
+GET /api/v1/cart/
+POST /api/v1/orders/
+
+These are examples only. Design the actual endpoints based on my frontend.
+
+For every endpoint, also explain:
+
+1. What frontend page uses it?
+2. What action triggers it?
+3. What request data does it accept?
+4. What response data should it return?
+5. Does it require authentication?
+6. Does it require special permissions?
+7. Which database models are involved?
+8. Which API depends on another API?
+
+Clearly distinguish between:
+- Public APIs
+- Authenticated customer APIs
+- Admin APIs
+
+# STEP 4: DRF GENERIC CLASS-BASED VIEW ARCHITECTURE
+
+I prefer Django REST Framework Generic Class-Based Views.
+
+Use the following wherever appropriate:
+
+- ListAPIView
+- RetrieveAPIView
+- CreateAPIView
+- UpdateAPIView
+- DestroyAPIView
+- ListCreateAPIView
+- RetrieveUpdateAPIView
+- RetrieveUpdateDestroyAPIView
+- GenericAPIView
+
+ModelViewSet may be used when it provides a clear advantage, but do not use it everywhere.
+
+APIView should only be used when generic views are not appropriate for the operation.
+
+For every API endpoint, specify the recommended view class.
+
+Explain why that view class is suitable.
+
+Avoid Function-Based Views.
+
+# STEP 5: PLAN DJANGO APPLICATION MODULES
+
+Recommend how to divide the backend into separate Django applications.
+
+Consider these modules:
+
+1. Auth_module
+2. User_module
+3. Category_module
+4. Brand_module
+5. Product_module
+6. Inventory_module
+7. Cart_module
+8. Wishlist_module
+9. Compare_module
+10. Address_module
+11. Order_module
+12. Payment_module
+13. Coupon_module
+14. Review_module
+15. Blog_module
+16. Notification_module
+
+Do not create all these apps automatically.
+
+Analyze whether each should be a separate Django application or whether some modules should be combined.
+
+For every recommended application, specify:
+
+- Responsibility
+- Main database models
+- Serializers
+- API views
+- URL configuration
+- Permissions
+- Relationships with other apps
+
+# STEP 6: DATABASE MODEL PLANNING
+
+Prepare a database model blueprint.
+
+Consider:
+
+- User
+- CustomerProfile
+- Category
+- Brand
+- Product
+- ProductImage
+- ProductVariant
+- Inventory
+- Cart
+- CartItem
+- Wishlist
+- WishlistItem
+- ShippingAddress
+- Order
+- OrderItem
+- Payment
+- Coupon
+- Review
+- BlogPost
+
+Identify the actual models required based on the frontend.
+
+For every model, provide:
+
+- Model name
+- Important fields
+- Field types
+- Primary key
+- Foreign keys
+- One-to-one relationships
+- Many-to-many relationships
+- Important constraints
+
+Use UUID primary keys where appropriate.
+
+Explain the relationships between models.
+
+Do not generate actual Python model code.
+
+# STEP 7: AUTHENTICATION AND PERMISSIONS
+
+Plan authentication using JWT.
+
+Consider:
+
+- Customer registration
+- Login
+- Logout/token invalidation
+- Access token
+- Refresh token
+- Forgot password
+- Password reset
+- Email verification
+- User profile
+- Admin access
+
+Recommend a secure authentication strategy for a React frontend.
+
+Define the required permission classes.
+
+Consider:
+- AllowAny
+- IsAuthenticated
+- IsAdminUser
+- Custom permissions
+- Object-level permissions
+
+# STEP 8: API RESPONSE STANDARDIZATION
+
+Recommend a consistent API response structure.
+
+For example:
+
+Success:
+
+{
+  "success": true,
+  "message": "Products retrieved successfully",
+  "data": {},
+  "errors": null
+}
+
+Error:
+
+{
+  "success": false,
+  "message": "Something went wrong",
+  "data": null,
+  "errors": {}
+}
+
+Explain how to handle:
+- Validation errors
+- Authentication errors
+- Permission errors
+- Not found errors
+- Server errors
+- Pagination responses
+
+I want a consistent APIResponse structure throughout the project.
+
+# STEP 9: DEVELOPMENT PHASE PLANNING
+
+Divide the backend development into logical phases.
+
+Recommended starting structure:
+
+Phase 0: Frontend analysis and API planning.
+
+Phase 1: Django project setup and core architecture.
+
+Phase 2: Authentication and user management.
+
+Phase 3: Category, brand and product management.
+
+Phase 4: Product images, variants and inventory.
+
+Phase 5: Product search, filters and sorting.
+
+Phase 6: Cart, wishlist and comparison.
+
+Phase 7: Shipping address and customer management.
+
+Phase 8: Checkout and order management.
+
+Phase 9: Payment integration.
+
+Phase 10: Coupon, discount, reviews and ratings.
+
+Phase 11: Blog and notification management.
+
+Phase 12: Admin functionality and final integration.
+
+You may reorganize these phases based on dependencies.
+
+For every phase specify:
+
+- Objectives
+- Django applications involved
+- Database models
+- APIs to develop
+- Dependencies
+- Testing requirements
+- Expected deliverables
+
+# STEP 10: FINAL API SUMMARY
+
+At the end, provide:
+
+1. Total frontend pages discovered.
+2. Total backend modules recommended.
+3. Total database models planned.
+4. Total unique API endpoints required.
+5. Total public APIs.
+6. Total authenticated APIs.
+7. Total admin APIs.
+8. APIs grouped by development phase.
+9. Estimated development complexity.
+10. Recommended development order.
+
+Count each unique endpoint only once, even if multiple frontend pages use it.
+
+Clearly identify optional APIs separately from essential APIs.
+
+# STEP 11: FRONTEND INTEGRATION PLAN
+
+Explain how the existing React frontend will connect to the new backend.
+
+Consider:
+
+- Axios API client
+- Environment variables
+- API base URL
+- JWT token handling
+- CORS
+- API error handling
+- Loading states
+- Image URLs
+- Cart synchronization
+- Wishlist synchronization
+- Order synchronization
+
+Identify which existing frontend components will need integration changes.
+
+Do not modify those components now.
+
+---
+
+# FINAL INSTRUCTIONS
+
+I want a professional backend architecture document, not code.
+
+Inspect the actual source code instead of making assumptions.
+
+Be specific about endpoint names, HTTP methods, view classes, database models and dependencies.
+
+Avoid unnecessary APIs and unnecessary Django applications.
+
+Prioritize clean architecture, reusable components, security, maintainability and future scalability.
+
+After completing the blueprint, STOP.
+
+Wait for my approval before starting Phase 1.
+
+We will develop the backend one phase at a time and test each phase before moving to the next.

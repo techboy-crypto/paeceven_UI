@@ -1,0 +1,464 @@
+E-Commerce Backend — Phase 0: API Planning & Architecture Blueprint
+
+Target Backend Location (Planned for Phase 1+): C:\Users\root\PycharmProjects\dukatech
+Stack: Python · Django · Django REST Framework (Generic Class-Based Views) · PostgreSQL · JWT (djangorestframework-simplejwt) · Django ORM
+Frontend Inspected: d:\Aurora Tech website\Ecommarch (React 19, Vite, React Router DOM v7, Tailwind CSS v4, Lucide Icons)
+
+STEP 1: COMPLETE FRONTEND ANALYSIS
+1.1 Project Structure & Routing Observed
+
+The React application in src/App.jsx mounts global providers (ToastProvider, AuthProvider, CartProvider, WishlistProvider, CompareProvider), a persistent Header + Footer, three global drawers (CartDrawer, WishlistDrawer, CompareDrawer), ToastContainer, and BackToTop. It renders 13 page components across 18 route patterns (plus a * catch-all fallback to HomePage).
+
+1.2 Feature-by-Feature State & Backend Integration Audit
+Area	Current Implementation in Code	Data / State Mechanism	Backend Required?
+1. Homepage (HomePage.jsx)	Renders HeroSlider, CategoryStrip, Possibly you may be interested (tabs: Most Popular, Bestsellers, On Sale), PromoBento, 5 product carousels (Dell, Gaming, Cameras, Networking, Smartphones/Office/Appliances), HomeBlogSection, and 3 static Store Guarantee cards.	PRODUCTS, HERO_SLIDES, PROMO_BENTO, SHORTCUT_CATEGORIES, BLOG_POSTS (src/data/*), useState for active tab & Quick View product.	Yes (Products, Categories, Banners, Blog; Store Guarantees can remain static or come from store settings).
+2. Header & Navigation (Header.jsx, MobileMenuDrawer.jsx)	Top bar links (/info/*, /contact), logo, SearchBar, phone/hours dropdown + RequestCallModal, Compare/Wishlist/Cart counter badges, Account dropdown, and desktop 8-category strip.	MAIN_CATEGORIES, CartContext, WishlistContext, CompareContext, AuthContext, useState.	Yes (Categories, synced Cart/Wishlist counts, authenticated user identity, Callback lead submission).
+3. Mega Menu (MegaMenu.jsx)	3-pane hover menu: 8 main categories -> 4-column subcategories + nested brand/leaf items -> featured CTA card.	Static MAIN_CATEGORIES nested array in src/data/categories.js.	Yes (3-level Category tree API).
+4. Product Categories (categories.js)	8 root categories, 75+ subcategories/leaf categories, and 8 SHORTCUT_CATEGORIES with gradients & images.	Static JS objects + findCategoryBySlug().	Yes (Category model + shortcut flag).
+5. Product Listing (CategoryPage.jsx — /products, /category/:slug)	Breadcrumbs, category tree sidebar, grid/list toggle, ProductSkeleton, pagination (perPage 8/12/24/36), recommended bestsellers carousel.	In-memory filtering & slicing of 39 PRODUCTS, useState.	Yes (Paginated product query endpoint + dynamic sidebar counts).
+6. Product Details (ProductDetailsPage.jsx, QuickViewModal.jsx)	Gallery + thumbnails, SKU/model/brand, discount badge, highlights, dotted-leader specs, Buy Box (qty stepper, Add to cart, Buy now with 1-click), Wishlist/Compare toggles, tabs (Features & Specifications, Description, Reviews), interactive review form, related products carousel, mobile sticky bar.	PRODUCTS lookup by slug/id; localReviews kept only in component useState (lost on refresh).	Yes (Product detail, variants, stock check, persisted reviews, related items).
+7. Product Search (SearchBar.jsx, /search)	Live autocomplete matching categories (MAIN_CATEGORIES) + products by name, brand, model, sku, categoryName, subcategoryName, showing thumbnails, SKUs, prices, and total count.	Client-side .filter() on PRODUCTS & MAIN_CATEGORIES.	Yes (PostgreSQL full-text / icontains search + autocomplete endpoint).
+8. Product Filters (CategoryPage.jsx)	Keyword filter, price min/max inputs + range slider, searchable brand checkboxes (18 brands), subcategory checkboxes, In stock only, On sale, minimum rating (All, 4.5+, 4.8+).	Client-side array filtering + useMemo.	Yes (DRF query params + dynamic facet counts endpoint).
+9. Product Sorting (CategoryPage.jsx)	Sort dropdown: Newest Items First, Price: Low to High, Price: High to Low, Highest Rated, Biggest Discount.	Client-side .sort().	Yes (Server-side ordering query parameter).
+10. Shopping Cart (CartContext.jsx, CartDrawer.jsx, CartPage.jsx)	Add/remove/update quantity, clear cart, subtotal calculation, promo code validation (DUKA10 10%, SAVE500 KSh 500, TECH2026 5%), discount & total math.	CartContext + localStorage (dukatech_cart_v1, dukatech_promo_v1), hardcoded VALID_PROMOS.	Yes (Server-side Cart, Guest-to-User Cart merge, server-validated Coupon calculation).
+11. Wishlist (WishlistContext.jsx, WishlistDrawer.jsx, WishlistPage.jsx)	Toggle save/unsave, remove, clear, "Add All to Cart", badge count.	WishlistContext + localStorage (dukatech_wishlist_v1).	Yes (Authenticated Wishlist persistence; optional localStorage fallback for guests).
+12. Product Comparison (CompareContext.jsx, CompareDrawer.jsx, ComparePage.jsx)	Up to 4 items (MAX_COMPARE = 4), side-by-side spec table (Brand, Model, SKU, Category, Processor, RAM, Storage, Display, Graphics, Stock), quick-add suggestions.	CompareContext + localStorage (dukatech_compare_v1).	Yes (Hybrid) (Public compare query endpoint returning normalized specs for up to 4 product IDs/slugs; frontend keeps selected IDs in localStorage or optional synced list).
+13. Checkout (CheckoutPage.jsx)	Shipping form (firstName, lastName, email, phone, address, city, country, postalCode), delivery method (standard KSh 500, express KSh 1200, pickup Free), payment preview (mpesa, card, cod), client validation, order confirmation view.	useState, CartContext, AuthContext.addOrder() writing to localStorage.	Yes (Atomic order creation, inventory validation/decrement, shipping calculation, payment initiation & webhooks).
+14. Login (LoginPage.jsx)	Email/password form (password.length >= 4 demo validation) + "Continue as Demo Customer (One-Click)".	AuthContext.login() saving mock profile in localStorage (dukatech_demo_user_v1).	Yes (JWT login, refresh, logout blacklist; remove demo one-click bypass in production).
+15. Registration (RegisterPage.jsx)	firstName, lastName, email, phone, password (min 6 chars), confirmPassword.	AuthContext.register() saving mock profile in localStorage.	Yes (User registration + hashed password + optional email verification).
+16–19. Customer Account, Profile, Address Book & Order History (AccountPage.jsx)	6 tabs (/account/:tab): overview, orders, wishlist, compare, details, addresses. Edit profile (firstName, lastName, email, phone), view order history (DEFAULT_ORDERS + placed orders), add/remove/set-default addresses (DEFAULT_ADDRESSES).	AuthContext + localStorage (dukatech_demo_orders_v1, dukatech_demo_addresses_v1).	Yes (Protected profile, address CRUD, and order history endpoints).
+20. Blog Listing (BlogListPage.jsx)	Category underline tabs (All articles, Buying Guides, Products, How Tos), featured split card + remaining article cards.	Static BLOG_POSTS & BLOG_CATEGORIES in src/data/blog.js.	Yes (Blog categories & published posts API).
+21. Blog Details (BlogDetailPage.jsx)	Breadcrumbs, author/date/readTime, hero image, structured multi-section article content, tags, 3 related articles.	Static BLOG_POSTS lookup by slug.	Yes (Blog article retrieve endpoint).
+22. Contact & Callback (InfoPage.jsx, RequestCallModal.jsx)	/contact form (name, email, subject, message) + RequestCallModal (name, phone, topic).	useState + toast only (data discarded).	Yes (Lead/inquiry persistence + admin notification).
+23. Store Info Pages (InfoPage.jsx — /info/:slug)	delivery, returns, stores, about, gift-certificates, brands, sitemap.	brands uses ALL_BRANDS; sitemap uses MAIN_CATEGORIES; text pages use INFO_CONTENT.	Partial (brands & sitemap use Catalog/Category APIs; policy pages can remain static frontend or optionally use a store-info endpoint).
+STEP 2: COMPLETE PAGE & REUSABLE COMPONENT INVENTORY
+2.1 Page Inventory Table
+No.	Page Name	Frontend Route(s)	Main Features	Backend Required
+1	Homepage	/	Hero slider, 8 shortcut categories, tabbed products (Most Popular, Bestsellers, On Sale), 5-card promo bento, 5 carousels, blog preview, guarantees	Yes
+2	Product Catalog / Category / Search	/products, /category/:slug, /search	Breadcrumbs, 3-level category tree, keyword/price/brand/subcategory/stock/sale/rating filters, sorting, grid/list toggle, pagination, skeletons	Yes
+3	Product Details (PDP)	/product/:slug	Image gallery + thumbnails, SKU/model/brand, dotted specs, Buy Box (qty, Add to Cart, 1-click buy, Wishlist, Compare), tabs, interactive reviews, related carousel	Yes
+4	Shopping Cart	/cart	Line items, quantity steppers, remove/clear cart, promo code apply/remove, subtotal/discount/total summary	Yes
+5	Checkout	/checkout	Customer & shipping form, delivery method selection, payment method selection (M-Pesa, Card, COD), order placement & confirmation receipt	Yes
+6	Wishlist	/wishlist	Saved items grid, remove item, clear list, Add All to Cart, Quick View	Yes
+7	Product Comparison	/compare	Side-by-side comparison table (up to 4 items across specs), remove/clear, quick-add suggestions	Yes (Spec fetch; guest IDs can stay client-side)
+8	Customer Login	/login	Email/password login form, validation, redirect to account	Yes
+9	Customer Registration	/register	First/last name, email, phone, password + confirmation, validation	Yes
+10	Customer Account Hub	/account, /account/:tab	Account overview stats, Order history (orders), Wishlist (wishlist), Compare (compare), Profile edit (details), Address book (addresses)	Yes
+11	Blog Listing	/blog	Category tabs (All articles, Buying Guides, Products, How Tos), featured article split card, article grid	Yes
+12	Blog Article Detail	/blog/:slug	Full article sections, author/date/readTime metadata, tags, related articles	Yes
+13	Contact & Store Info	/contact, /info/:slug	Contact inquiry form, store locator/hours, partner brands directory (/info/brands), sitemap (/info/sitemap), policy pages (delivery, returns, about, gift-certificates)	Partial (Contact, Brands, Sitemap: Yes; static policies: Optional)
+
+(13 unique page components serving 18 route definitions including /account/:tab and /info/:slug.)
+
+2.2 Reusable Components Requiring Backend Data
+Header.jsx / MegaMenu.jsx / MobileMenuDrawer.jsx: Require the 3-level category tree (GET /api/v1/categories/), authenticated user profile summary, and synced cart/wishlist counts.
+SearchBar.jsx: Requires fast autocomplete suggestions (GET /api/v1/search/autocomplete/).
+RequestCallModal.jsx: Submits callback leads (POST /api/v1/callbacks/).
+HeroSlider.jsx & PromoBento.jsx: Consume active homepage banners (GET /api/v1/banners/).
+CategoryStrip.jsx: Consumes shortcut categories (GET /api/v1/categories/shortcuts/).
+ProductCard.jsx, ProductCarousel.jsx, QuickViewModal.jsx: Consume product summaries/details, trigger Cart/Wishlist/Compare mutations.
+CartDrawer.jsx & WishlistDrawer.jsx: Sync line items and quantities with server-side Cart and Wishlist APIs.
+HomeBlogSection.jsx: Consumes featured & latest 3 blog posts (GET /api/v1/blog/posts/?limit=4).
+STEP 3: COMPLETE UNIQUE API INVENTORY
+
+All endpoints are prefixed with /api/v1/. Each unique endpoint + DRF View Class is counted once even when shared across multiple frontend pages.
+
+3.1 Public & Guest-Session APIs
+
+(Note: Cart & Coupon endpoints #22–#25 and #43–#44 use AllowAny + a signed X-Cart-Session UUID header/cookie for guests AND automatically bind to request.user when a JWT is present, matching the seamless guest-to-user shopping experience of the React frontend.)
+
+No.	API Name	HTTP Method	API Endpoint	DRF View Class	Authentication / Permission	Purpose
+1	Health Check	GET	/api/v1/health/	APIView	Public (AllowAny)	Service & PostgreSQL readiness check
+2	Customer Register	POST	/api/v1/auth/register/	CreateAPIView	Public (AllowAny)	Create customer account + profile
+3	Customer Login	POST	/api/v1/auth/login/	GenericAPIView	Public (AllowAny)	Validate credentials, return JWT tokens
+4	Refresh JWT Token	POST	/api/v1/auth/token/refresh/	GenericAPIView	Public (AllowAny)	Rotate access/refresh JWT pair
+5	Forgot Password (Optional)	POST	/api/v1/auth/password/forgot/	GenericAPIView	Public (AllowAny)	Send password reset token via email
+6	Reset Password (Optional)	POST	/api/v1/auth/password/reset/	GenericAPIView	Public (AllowAny)	Confirm token & update password
+7	Verify Email (Optional)	POST	/api/v1/auth/email/verify/	GenericAPIView	Public (AllowAny)	Activate customer email token
+8	Category Tree	GET	/api/v1/categories/	ListAPIView	Public (AllowAny)	3-level hierarchy for nav, mega-menu & sidebar
+9	Shortcut Categories	GET	/api/v1/categories/shortcuts/	ListAPIView	Public (AllowAny)	8 homepage CategoryStrip shortcut cards
+10	Category Detail	GET	/api/v1/categories/{slug}/	RetrieveAPIView	Public (AllowAny)	Category title, description, breadcrumbs
+11	Brand List	GET	/api/v1/brands/	ListAPIView	Public (AllowAny)	Partner brands for /info/brands & filters
+12	Homepage Banners	GET	/api/v1/banners/	ListAPIView	Public (AllowAny)	HeroSlider slides & PromoBento cards
+13	Product Catalog / Search / Filter / Sort	GET	/api/v1/products/	ListAPIView	Public (AllowAny)	Homepage sections, /products, /category/:slug, /search
+14	Product Filter Facets	GET	/api/v1/products/facets/	GenericAPIView	Public (AllowAny)	Min/max price, brand counts, subcategory counts
+15	Search Autocomplete	GET	/api/v1/search/autocomplete/	GenericAPIView	Public (AllowAny)	Live SearchBar categories + top product hits
+16	Product Detail	GET	/api/v1/products/{slug}/	RetrieveAPIView	Public (AllowAny)	Full PDP & QuickView payload
+17	Related Products	GET	/api/v1/products/{slug}/related/	ListAPIView	Public (AllowAny)	Related items carousel on PDP
+18	Product Stock Availability (Optional)	GET	/api/v1/products/{slug}/availability/	RetrieveAPIView	Public (AllowAny)	Real-time variant stock check on PDP
+19	Product Comparison Matrix	GET	/api/v1/products/compare/	ListAPIView	Public (AllowAny)	Normalized specs for up to 4 IDs/slugs
+20	Retrieve Cart	GET	/api/v1/cart/	RetrieveAPIView	Guest Session / Auth (IsCartOwnerOrGuest)	Load active cart, items, coupon & totals
+21	Add Cart Item	POST	/api/v1/cart/items/	CreateAPIView	Guest Session / Auth (IsCartOwnerOrGuest)	Add product/variant to cart & validate stock
+22	Update / Remove Cart Item	PATCH, DELETE	/api/v1/cart/items/{item_id}/	RetrieveUpdateDestroyAPIView	Guest Session / Auth (IsCartOwnerOrGuest)	Change quantity or remove item from cart
+23	Clear Cart	DELETE	/api/v1/cart/clear/	GenericAPIView	Guest Session / Auth (IsCartOwnerOrGuest)	Remove all items and coupon from cart
+24	Apply Coupon	POST	/api/v1/cart/apply-coupon/	GenericAPIView	Guest Session / Auth (IsCartOwnerOrGuest)	Validate promo code (DUKA10, etc.) & recalculate
+25	Remove Coupon	DELETE	/api/v1/cart/remove-coupon/	GenericAPIView	Guest Session / Auth (IsCartOwnerOrGuest)	Detach promo code from active cart
+26	Shipping Methods	GET	/api/v1/shipping-methods/	ListAPIView	Public (AllowAny)	Delivery & pickup options on Checkout
+27	Payment Methods	GET	/api/v1/payments/methods/	ListAPIView	Public (AllowAny)	Supported payment methods (M-Pesa, Card, COD)
+28	Payment Webhook	POST	/api/v1/payments/webhook/{provider}/	APIView	Public (VerifyGatewaySignature)	Async callback from M-Pesa / Card gateway
+29	Product Reviews List & Submit	GET, POST	/api/v1/products/{slug}/reviews/	ListCreateAPIView	IsAuthenticatedOrReadOnly	Read approved reviews (Public) / Post review (Auth)
+30	Blog Categories	GET	/api/v1/blog/categories/	ListAPIView	Public (AllowAny)	Tabs on /blog (Buying Guides, Products, How Tos)
+31	Blog Post List	GET	/api/v1/blog/posts/	ListAPIView	Public (AllowAny)	HomeBlogSection & /blog feed
+32	Blog Post Detail	GET	/api/v1/blog/posts/{slug}/	RetrieveAPIView	Public (AllowAny)	Full article content & related posts
+33	Submit Contact Inquiry	POST	/api/v1/contact/	CreateAPIView	Public (AllowAny)	Save /contact form submission
+34	Submit Callback Request	POST	/api/v1/callbacks/	CreateAPIView	Public (AllowAny)	Save RequestCallModal lead
+35	Store Info & Policies (Optional)	GET	/api/v1/store/info/	RetrieveAPIView	Public (AllowAny)	Store address, phone, hours, delivery/return copy
+3.2 Authenticated Customer APIs (IsAuthenticated)
+No.	API Name	HTTP Method	API Endpoint	DRF View Class	Authentication / Permission	Purpose
+36	Customer Logout	POST	/api/v1/auth/logout/	GenericAPIView	IsAuthenticated	Blacklist JWT refresh token
+37	Change Password (Optional)	POST	/api/v1/auth/password/change/	GenericAPIView	IsAuthenticated	Update password with current password check
+38	Customer Profile	GET, PATCH	/api/v1/account/profile/	RetrieveUpdateAPIView	IsAuthenticated	View & edit firstName, lastName, phone, company
+39	Merge Guest Cart	POST	/api/v1/cart/merge/	GenericAPIView	IsAuthenticated	Merge anonymous session cart into user cart on login
+40	Wishlist List	GET	/api/v1/wishlist/	ListAPIView	IsAuthenticated	List saved products for Wishlist drawer/page
+41	Wishlist Toggle	POST	/api/v1/wishlist/toggle/	GenericAPIView	IsAuthenticated	Add or remove product in customer wishlist
+42	Wishlist Clear	DELETE	/api/v1/wishlist/clear/	GenericAPIView	IsAuthenticated	Empty customer wishlist
+43	Address List & Create	GET, POST	/api/v1/account/addresses/	ListCreateAPIView	IsAuthenticated	List addresses & add new delivery address
+44	Address Detail / Update / Delete	GET, PATCH, DELETE	/api/v1/account/addresses/{id}/	RetrieveUpdateDestroyAPIView	IsAuthenticated + IsOwner	Manage individual address
+45	Set Default Address	POST	/api/v1/account/addresses/{id}/set-default/	GenericAPIView	IsAuthenticated + IsOwner	Atomically switch default shipping address
+46	Place Order (Checkout)	POST	/api/v1/orders/	CreateAPIView	IsAuthenticated	Atomic checkout from cart + stock deduction
+47	Customer Order History	GET	/api/v1/orders/	ListAPIView	IsAuthenticated	List customer's past & active orders
+48	Order Detail	GET	/api/v1/orders/{order_number}/	RetrieveAPIView	IsAuthenticated + IsOwner	Order line items, payment & tracking status
+49	Cancel Order (Optional)	POST	/api/v1/orders/{order_number}/cancel/	GenericAPIView	IsAuthenticated + IsOwner	Cancel order if status is pending & restore stock
+50	Initiate Payment	POST	/api/v1/payments/initiate/	CreateAPIView	IsAuthenticated + IsOwner	Trigger M-Pesa STK / Card intent / COD confirm
+51	Payment Status Poll	GET	/api/v1/payments/{transaction_id}/status/	RetrieveAPIView	IsAuthenticated + IsOwner	Check payment confirmation after checkout
+52	Own Review Edit / Delete (Optional)	PATCH, DELETE	/api/v1/reviews/{id}/	RetrieveUpdateDestroyAPIView	IsAuthenticated + IsOwner	Allow customer to edit/delete own review
+3.3 Admin APIs (IsAdminUser)
+No.	API Name	HTTP Method	API Endpoint	DRF View Class	Authentication / Permission	Purpose
+53	Admin Categories CRUD	GET, POST, PATCH, DELETE	/api/v1/admin/categories/ & {id}/	ModelViewSet	IsAdminUser	Manage 3-level category tree & shortcuts
+54	Admin Brands CRUD	GET, POST, PATCH, DELETE	/api/v1/admin/brands/ & {id}/	ModelViewSet	IsAdminUser	Manage manufacturer brands
+55	Admin Products CRUD	GET, POST, PATCH, DELETE	/api/v1/admin/products/ & {id}/	ModelViewSet	IsAdminUser	Manage products, images, variants & specs
+56	Admin Inventory Adjust	GET, PATCH	/api/v1/admin/inventory/{id}/	RetrieveUpdateAPIView	IsAdminUser	Update stock counts, thresholds, SKUs
+57	Admin Orders Management	GET, PATCH	/api/v1/admin/orders/ & {id}/	ModelViewSet (http_method_names=['get','patch'])	IsAdminUser	View all orders & update fulfillment status
+58	Admin Coupons CRUD	GET, POST, PATCH, DELETE	/api/v1/admin/coupons/ & {id}/	ModelViewSet	IsAdminUser	Create/deactivate promo & gift codes
+59	Admin Banners CRUD (Optional)	GET, POST, PATCH, DELETE	/api/v1/admin/banners/ & {id}/	ModelViewSet	IsAdminUser	Manage HeroSlider & PromoBento banners
+60	Admin Blog CRUD	GET, POST, PATCH, DELETE	/api/v1/admin/blog/ & {id}/	ModelViewSet	IsAdminUser	Author/publish blog posts & categories
+61	Admin Inquiries & Reviews (Optional)	GET, PATCH	/api/v1/admin/inquiries/ & {id}/	ListAPIView / UpdateAPIView	IsAdminUser	Track contact/callback leads & moderate reviews
+62	Admin Dashboard Summary (Optional)	GET	/api/v1/admin/dashboard/summary/	APIView	IsAdminUser	Revenue, order counts, low-stock alerts
+3.4 Detailed Endpoint Contracts (All 62 Endpoints)
+Click to expand exact Request, Response, Trigger, Models & Dependencies for every endpoint (1–62)
+STEP 4: DRF GENERIC CLASS-BASED VIEW ARCHITECTURE
+
+No Function-Based Views (@api_view) will be used anywhere. Every endpoint maps cleanly to DRF Generic Class-Based Views (and ModelViewSet strictly for full Admin CRUD resources):
+
+ListAPIView: Used for read-only collections with DRF pagination, django-filter, SearchFilter, and OrderingFilter (/categories/, /categories/shortcuts/, /brands/, /banners/, /products/, /products/{slug}/related/, /products/compare/, /shipping-methods/, /payments/methods/, /wishlist/, /orders/, /blog/categories/, /blog/posts/). Gives built-in pagination and filter hooks with zero boilerplate.
+RetrieveAPIView: Used for single-record lookups by slug or order_number/id (/categories/{slug}/, /products/{slug}/, /products/{slug}/availability/, /cart/, /orders/{order_number}/, /payments/{transaction_id}/status/, /blog/posts/{slug}/, /store/info/). Overrides get_object() for Cart (user or guest token) and enforces object-level permissions cleanly.
+CreateAPIView: Used for pure creation workflows (/auth/register/, /cart/items/, /orders/, /payments/initiate/, /contact/, /callbacks/). Validates payloads via serializers and triggers atomic service transactions in perform_create().
+ListCreateAPIView: Used where the exact same URL serves both listing and creation (/account/addresses/, /products/{slug}/reviews/). Keeps URL routing clean while separating read/write serializers via get_serializer_class().
+RetrieveUpdateAPIView: Used where resources are fetched and partially updated without deletion (/account/profile/, /admin/inventory/{id}/).
+RetrieveUpdateDestroyAPIView: Used for item-level user-owned CRUD (/cart/items/{item_id}/, /account/addresses/{id}/, /reviews/{id}/). Automatically checks check_object_permissions().
+GenericAPIView: Used for action/command endpoints that need serializer validation, custom HTTP status codes, and OpenAPI schema generation without direct single-model CRUD (/auth/login/, /auth/token/refresh/, /auth/logout/, /auth/password/*, /auth/email/verify/, /products/facets/, /search/autocomplete/, /cart/clear/, /cart/merge/, /cart/apply-coupon/, /cart/remove-coupon/, /wishlist/toggle/, /wishlist/clear/, /account/addresses/{id}/set-default/, /orders/{order_number}/cancel/).
+ModelViewSet: Reserved only for Admin back-office CRUD (/admin/categories/, /admin/brands/, /admin/products/, /admin/orders/, /admin/coupons/, /admin/banners/, /admin/blog/), where standard list/retrieve/create/update/delete routes eliminate repetitive admin boilerplate.
+APIView: Strictly limited to non-serializer endpoints (/health/, /payments/webhook/{provider}/, /admin/dashboard/summary/).
+STEP 5: DJANGO APPLICATION MODULES PLAN
+
+Evaluating the 16 candidate modules: creating 16 separate Django apps for a single storefront causes unnecessary cross-app imports and migration tangles. Instead, we consolidate tightly coupled domains into 10 focused Django applications plus a shared core infrastructure package:
+
+Candidate Module(s)	Recommended App	Rationale for Separation / Consolidation
+Auth_module + User_module + Address_module	accounts	User, CustomerProfile, and ShippingAddress share authentication, ownership checks, and profile onboarding.
+Category_module + Brand_module + Product_module	catalog	Category, Brand, Product, ProductImage, ProductVariant require tightly coupled prefetch_related queries for search, facets, and mega-menus.
+Inventory_module	inventory	Kept separate so stock locking (select_for_update()), reservations, and warehouse thresholds are decoupled from marketing catalog edits.
+Cart_module	cart	Kept separate to handle guest session tokens, cart item recalculations, coupon attachment, and login cart merging cleanly.
+Wishlist_module + Compare_module	wishlist	Wishlist + WishlistItem are lightweight user collections; Compare uses a stateless product comparison serializer/view (or optional synced list) without needing a separate app.
+Order_module	orders	Encapsulates checkout orchestration, ShippingMethod, immutable OrderItem price snapshots, and order state transitions.
+Payment_module	payments	Isolates payment gateway adapters (M-Pesa Daraja, Stripe/Card, COD), idempotency keys, and signed webhooks.
+Coupon_module + Homepage Banners	promotions	Combines Coupon discount rules and homepage Banner (HeroSlider / PromoBento) management in one marketing app.
+Review_module	reviews	Isolates customer reviews, moderation status, and atomic Product.rating recalculation signals/services.
+Blog_module + Notification_module + Contact Leads	content	Groups BlogCategory, BlogPost, ContactInquiry, CallbackRequest, and email/SMS notification dispatchers (NotificationLog).
+Shared Infrastructure	core (helper module)	Houses BaseUUIDModel, APIResponse wrapper, custom DRF exception handler, StandardPagination, and custom permissions.
+Per-App Blueprint Summary
+accounts:
+Responsibility: Custom email-based User, JWT auth, password reset, CustomerProfile, ShippingAddress.
+Models: User, CustomerProfile, ShippingAddress.
+Serializers: RegisterSerializer, LoginSerializer, ProfileSerializer, ShippingAddressSerializer, PasswordChangeSerializer.
+Views: RegisterCreateAPIView, LoginTokenAPIView, LogoutAPIView, CustomerProfileRetrieveUpdateAPIView, AddressListCreateAPIView, AddressRetrieveUpdateDestroyAPIView, SetDefaultAddressAPIView.
+URLs: /api/v1/auth/..., /api/v1/account/....
+Permissions: AllowAny (auth entrypoints), IsAuthenticated, IsOwner.
+Relationships: Referenced by cart, wishlist, orders, reviews, content.
+catalog:
+Responsibility: 3-level category taxonomy, brands, product catalog, gallery images, variants, search/facets/comparison.
+Models: Category, Brand, Product, ProductImage, ProductVariant.
+Serializers: CategoryTreeSerializer, ShortcutCategorySerializer, BrandSerializer, ProductSummarySerializer, ProductDetailSerializer, ProductCompareSerializer, AdminProductSerializer.
+Views: CategoryTreeListAPIView, ProductListAPIView, ProductFacetsAPIView, SearchAutocompleteAPIView, ProductDetailRetrieveAPIView, ProductCompareListAPIView, Admin ViewSets.
+URLs: /api/v1/categories/..., /api/v1/brands/, /api/v1/products/..., /api/v1/search/....
+Permissions: AllowAny (public read), IsAdminUser (admin write).
+Relationships: Linked by inventory (1-to-1 per SKU/variant), cart, wishlist, orders, reviews.
+inventory:
+Responsibility: Authoritative stock quantity, reserved quantity during payment initiation, SKU tracking.
+Models: Inventory.
+Serializers: AvailabilitySerializer, AdminInventorySerializer.
+Views: ProductAvailabilityRetrieveAPIView, AdminInventoryRetrieveUpdateAPIView.
+URLs: /api/v1/products/{slug}/availability/, /api/v1/admin/inventory/{id}/.
+Permissions: AllowAny (read status), IsAdminUser (adjust).
+Relationships: OneToOneField to Product / ProductVariant; mutated transactionally by orders.
+cart:
+Responsibility: Guest & authenticated shopping carts, quantity mutations, coupon discount math, login merge.
+Models: Cart, CartItem.
+Serializers: CartSerializer, CartItemSerializer, AddCartItemSerializer, ApplyCouponSerializer.
+Views: CartRetrieveAPIView, CartItemCreateAPIView, CartItemDetailAPIView, CartClearAPIView, CartMergeAPIView, ApplyCouponAPIView, RemoveCouponAPIView.
+URLs: /api/v1/cart/....
+Permissions: IsCartOwnerOrGuest, IsAuthenticated (for /merge/).
+Relationships: References accounts.User, catalog.Product, catalog.ProductVariant, promotions.Coupon.
+wishlist:
+Responsibility: Saved user wishlists with instant toggle & one-click move-to-cart integration.
+Models: Wishlist, WishlistItem.
+Serializers: WishlistItemSerializer, WishlistToggleSerializer.
+Views: WishlistListAPIView, WishlistToggleAPIView, WishlistClearAPIView.
+URLs: /api/v1/wishlist/....
+Permissions: IsAuthenticated.
+Relationships: References accounts.User, catalog.Product.
+orders:
+Responsibility: Checkout submission, shipping options, atomic inventory validation, immutable order history.
+Models: ShippingMethod, Order, OrderItem.
+Serializers: ShippingMethodSerializer, OrderCreateSerializer, OrderListSerializer, OrderDetailSerializer, AdminOrderUpdateSerializer.
+Views: ShippingMethodListAPIView, OrderCreateAPIView, OrderListAPIView, OrderDetailRetrieveAPIView, OrderCancelAPIView, AdminOrderViewSet.
+URLs: /api/v1/shipping-methods/, /api/v1/orders/..., /api/v1/admin/orders/....
+Permissions: AllowAny (shipping methods), IsAuthenticated + IsOwner, IsAdminUser.
+Relationships: Reads cart, deducts inventory, applies promotions.Coupon, creates payments.Payment.
+payments:
+Responsibility: Payment method directory, transaction initiation, gateway callbacks, payment status polling.
+Models: Payment.
+Serializers: PaymentInitiateSerializer, PaymentStatusSerializer.
+Views: PaymentMethodListAPIView, PaymentInitiateCreateAPIView, PaymentStatusRetrieveAPIView, PaymentWebhookAPIView.
+URLs: /api/v1/payments/....
+Permissions: AllowAny (methods), IsAuthenticated + IsOwner, VerifyGatewaySignature (webhooks).
+Relationships: Foreign key to orders.Order & accounts.User.
+promotions:
+Responsibility: Promo/gift codes (DUKA10, SAVE500, etc.) and homepage hero/bento banners.
+Models: Coupon, Banner.
+Serializers: CouponSerializer, BannerSerializer.
+Views: BannerListAPIView, AdminCouponViewSet, AdminBannerViewSet.
+URLs: /api/v1/banners/, /api/v1/admin/coupons/, /api/v1/admin/banners/.
+Permissions: AllowAny (banners read), IsAdminUser (CRUD).
+Relationships: Coupon linked to cart.Cart and orders.Order.
+reviews:
+Responsibility: Verified/authenticated product reviews, star rating breakdown, product rating aggregation.
+Models: Review.
+Serializers: ReviewSerializer, ReviewCreateSerializer.
+Views: ProductReviewListCreateAPIView, ReviewDetailAPIView.
+URLs: /api/v1/products/{slug}/reviews/, /api/v1/reviews/{id}/.
+Permissions: IsAuthenticatedOrReadOnly, IsOwner (edit/delete).
+Relationships: Links accounts.User and catalog.Product.
+content:
+Responsibility: Blog categories/posts, contact inquiries, callback requests, store info, and email/SMS notification audit logs.
+Models: BlogCategory, BlogPost, ContactInquiry, CallbackRequest, NotificationLog.
+Serializers: BlogCategorySerializer, BlogPostSummarySerializer, BlogPostDetailSerializer, ContactInquirySerializer, CallbackRequestSerializer.
+Views: BlogCategoryListAPIView, BlogPostListAPIView, BlogPostRetrieveAPIView, ContactCreateAPIView, CallbackCreateAPIView, Admin ViewSets.
+URLs: /api/v1/blog/..., /api/v1/contact/, /api/v1/callbacks/, /api/v1/store/info/.
+Permissions: AllowAny (read blog, submit leads), IsAdminUser (manage/moderate).
+Relationships: BlogPost.author -> accounts.User.
+STEP 6: DATABASE MODEL BLUEPRINT (POSTGRESQL)
+
+All domain models inherit UUID primary keys (id = UUIDField(primary_key=True)) and created_at / updated_at timestamps unless an integer ID is preferable for tiny lookup tables.
+
+No.	Model Name (App)	Important Fields & Types	Keys & Relationships	Constraints & Indexes
+1	User (accounts)	id (UUID PK), email (EmailField), password (CharField), first_name (CharField), last_name (CharField), is_active (Bool), is_staff (Bool), is_email_verified (Bool), date_joined (DateTime)	PK: id	email UNIQUE (db_index=True), USERNAME_FIELD = 'email'
+2	CustomerProfile (accounts)	id (UUID PK), phone (CharField), company (CharField, blank), avatar (ImageField, null)	user: 1-to-1 -> User (CASCADE)	Auto-created via user registration service
+3	ShippingAddress (accounts)	id (UUID PK), label (CharField), full_name (CharField), phone (CharField), street (CharField), city (CharField), country (CharField), postal_code (CharField), is_default (Bool)	user: FK -> User (CASCADE)	Partial UniqueConstraint(fields=['user'], condition=Q(is_default=True))
+4	Category (catalog)	id (UUID PK), name (CharField), slug (SlugField), description (TextField), image (ImageField, null), gradient_css (CharField, blank), is_shortcut (Bool), sort_order (PositiveSmallInt), is_active (Bool)	parent: Self-FK -> Category (CASCADE, null=True)	slug UNIQUE, index on (parent, sort_order), is_shortcut
+5	Brand (catalog)	id (UUID PK), name (CharField), slug (SlugField), logo (ImageField, null), is_active (Bool)	PK: id	name UNIQUE, slug UNIQUE
+6	Product (catalog)	id (UUID PK), name (CharField), slug (SlugField), sku (CharField), model_number (CharField), price (Decimal 12,2), previous_price (Decimal 12,2, null), short_description (TextField), full_description (TextField), specs (JSONField), highlights (JSONField), is_new (Bool), is_popular (Bool), is_bestseller (Bool), rating (Decimal 3,2 default 0.00), review_count (PositiveInt default 0), is_active (Bool)	category: FK -> Category (PROTECT), subcategory: FK -> Category (PROTECT, null), brand: FK -> Brand (PROTECT)	slug & sku UNIQUE; CheckConstraint(price >= 0); GIN index on specs, B-tree on (price, rating, is_active)
+7	ProductImage (catalog)	id (UUID PK), image (ImageField), alt_text (CharField), is_primary (Bool), sort_order (PositiveSmallInt)	product: FK -> Product (CASCADE)	Index on (product, sort_order)
+8	ProductVariant (catalog)	id (UUID PK), variant_name (CharField, e.g. "16GB / Silver"), sku (CharField), attributes (JSONField), price_override (Decimal 12,2, null), is_active (Bool)	product: FK -> Product (CASCADE)	sku UNIQUE; index on product
+9	Inventory (inventory)	id (UUID PK), quantity_on_hand (PositiveInt), reserved_quantity (PositiveInt), low_stock_threshold (PositiveInt), stock_status (CharField: in_stock / low_stock / out_of_stock)	product: 1-to-1 -> Product (CASCADE, null), variant: 1-to-1 -> ProductVariant (CASCADE, null)	CheckConstraint: exactly one of product or variant set; reserved_quantity <= quantity_on_hand
+10	Cart (cart)	id (UUID PK), session_token (UUIDField, null), expires_at (DateTime, null)	user: 1-to-1 -> User (CASCADE, null), coupon: FK -> promotions.Coupon (SET_NULL, null)	session_token UNIQUE (when not null); index on user
+11	CartItem (cart)	id (UUID PK), quantity (PositiveInt default 1)	cart: FK -> Cart (CASCADE), product: FK -> Product (CASCADE), variant: FK -> ProductVariant (SET_NULL, null)	UniqueConstraint(fields=['cart', 'product', 'variant']), CheckConstraint(quantity >= 1)
+12	Wishlist (wishlist)	id (UUID PK)	user: 1-to-1 -> User (CASCADE)	One wishlist per customer
+13	WishlistItem (wishlist)	id (UUID PK)	wishlist: FK -> Wishlist (CASCADE), product: FK -> Product (CASCADE)	UniqueConstraint(fields=['wishlist', 'product'])
+14	ShippingMethod (orders)	id (UUID PK), code (CharField), label (CharField), description (CharField), cost (Decimal 10,2), is_active (Bool)	PK: id	code UNIQUE
+15	Order (orders)	id (UUID PK), order_number (CharField, e.g. DT-2026-4812), status (CharField: pending, paid, processing, shipped, delivered, cancelled), customer_name (CharField), customer_email (EmailField), customer_phone (CharField), shipping_address_snapshot (JSONField), shipping_method_label (CharField), subtotal (Decimal 12,2), discount_amount (Decimal 12,2), shipping_cost (Decimal 10,2), total (Decimal 12,2), coupon_code (CharField, blank)	user: FK -> User (PROTECT), shipping_method: FK -> ShippingMethod (PROTECT), coupon: FK -> Coupon (SET_NULL, null)	order_number UNIQUE; index on (user, -created_at) and status
+16	OrderItem (orders)	id (UUID PK), product_name_snapshot (CharField), sku_snapshot (CharField), brand_snapshot (CharField), image_url_snapshot (URLField), unit_price (Decimal 12,2), quantity (PositiveInt), line_total (Decimal 12,2)	order: FK -> Order (CASCADE), product: FK -> Product (SET_NULL, null), variant: FK -> ProductVariant (SET_NULL, null)	CheckConstraint(quantity >= 1)
+17	Payment (payments)	id (UUID PK), transaction_id (CharField), provider (CharField: mpesa, card, cod), amount (Decimal 12,2), currency (CharField default 'KES'), status (CharField: initiated, pending, succeeded, failed, refunded), provider_reference (CharField, blank), raw_payload (JSONField)	order: FK -> Order (PROTECT), user: FK -> User (PROTECT)	transaction_id UNIQUE; index on (order, status)
+18	Coupon (promotions)	id (UUID PK), code (CharField), discount_type (CharField: percent / fixed), value (Decimal 10,2), label (CharField), min_order_amount (Decimal 10,2 default 0), max_uses (PositiveInt, null), used_count (PositiveInt default 0), valid_from (DateTime), valid_to (DateTime), is_active (Bool)	PK: id	code uppercase UNIQUE; CheckConstraint(value > 0)
+19	Banner (promotions)	id (UUID PK), placement (CharField: hero / bento), slot_key (CharField, blank), eyebrow (CharField, blank), title (CharField), subtitle (TextField, blank), specs (JSONField), price (Decimal 12,2, null), previous_price (Decimal 12,2, null), cta_label (CharField), cta_url (CharField), image (ImageField, null), theme (CharField), sort_order (PositiveSmallInt), is_active (Bool)	linked_product: FK -> Product (SET_NULL, null)	Index on (placement, is_active, sort_order)
+20	Review (reviews)	id (UUID PK), author_name (CharField), rating (PositiveSmallInt), comment (TextField), is_approved (Bool default True)	product: FK -> Product (CASCADE), user: FK -> User (CASCADE)	UniqueConstraint(fields=['product', 'user']), CheckConstraint(rating >= 1 AND rating <= 5)
+21	BlogCategory (content)	id (UUID PK), name (CharField), slug (SlugField)	PK: id	slug UNIQUE
+22	BlogPost (content)	id (UUID PK), title (CharField), short_title (CharField), slug (SlugField), excerpt (TextField), content_blocks (JSONField), featured_image (ImageField), read_time (CharField), tags (JSONField), is_featured (Bool), is_published (Bool), published_at (DateTime)	category: FK -> BlogCategory (PROTECT), author: FK -> User (SET_NULL, null)	slug UNIQUE; index on (is_published, -published_at)
+23	ContactInquiry (content)	id (UUID PK), name (CharField), email (EmailField), subject (CharField), message (TextField), status (CharField: new/resolved)	PK: id	Index on (status, -created_at)
+24	CallbackRequest (content)	id (UUID PK), name (CharField), phone (CharField), topic (CharField), status (CharField: new/called)	PK: id	Index on (status, -created_at)
+25	NotificationLog (content)	id (UUID PK), channel (CharField: email/sms), recipient (CharField), subject (CharField), status (CharField: queued/sent/failed), error_message (TextField, blank)	user: FK -> User (SET_NULL, null), order: FK -> Order (SET_NULL, null)	Index on (status, -created_at)
+
+(Total = 25 PostgreSQL models: all 19 core models requested plus Product comparison/spec JSONB, ShippingMethod, Banner, BlogCategory, ContactInquiry, CallbackRequest, and NotificationLog discovered directly from the React codebase.)
+
+STEP 7: AUTHENTICATION & PERMISSIONS ARCHITECTURE
+7.1 JWT Authentication Strategy for React + DRF
+Library: djangorestframework-simplejwt with token rotation (ROTATE_REFRESH_TOKENS = True) and rest_framework_simplejwt.token_blacklist enabled.
+Token Lifetimes:
+Access Token: Short-lived (15–30 minutes) — sent by React via Authorization: Bearer <token>.
+Refresh Token: 7 days — ideally stored in an HttpOnly, Secure (in production), SameSite=Lax cookie or rotated carefully via /api/v1/auth/token/refresh/ with blacklist-after-rotation enabled so stolen refresh tokens cannot be reused.
+Registration & Login Flow:
+POST /api/v1/auth/register/ validates email uniqueness + password strength (django.contrib.auth.password_validation), hashes password (Argon2/PBKDF2), creates User, CustomerProfile, and Wishlist, queues welcome/verification email, and returns JWT tokens.
+After login/registration, the React frontend checks if an anonymous X-Cart-Session token exists and invokes POST /api/v1/cart/merge/ to merge guest cart items seamlessly into the database Cart.
+Logout: POST /api/v1/auth/logout/ blacklists the refresh token in PostgreSQL and clears cookies/client state.
+Password Reset & Email Verification: Uses Django's PasswordResetTokenGenerator (HMAC-signed one-time tokens with expiration) sent via NotificationLog/email backend; never leaks whether an email exists on /password/forgot/.
+Admin Access: Uses User.is_staff = True (scoped strictly behind /api/v1/admin/* endpoints and IsAdminUser, isolated from customer registration).
+7.2 Permission Classes
+AllowAny: Public catalog, categories, banners, search, blog, shipping/payment options, contact/callback lead creation, auth entrypoints.
+IsAuthenticated: Profile, addresses, wishlist, checkout (POST /orders/), order history, payment initiation, logout, cart merge.
+IsAuthenticatedOrReadOnly: Product reviews (GET public, POST authenticated customers only).
+IsAdminUser: All /api/v1/admin/* endpoints.
+Custom Permissions:
+IsOwner: Object-level check verifying obj.user == request.user (for ShippingAddress, Order, Payment, Review).
+IsCartOwnerOrGuest: Authorizes access if cart.user == request.user (when authenticated) or cart.session_token == request.headers.get("X-Cart-Session") (for unauthenticated guests).
+VerifyGatewaySignature: Verifies HMAC signature / source allowlist on /api/v1/payments/webhook/{provider}/.
+STEP 8: API RESPONSE STANDARDIZATION
+
+Every endpoint (success, validation failure, authentication error, 404, server exception, and pagination) returns the identical envelope via a shared APIResponse helper and a custom DRF EXCEPTION_HANDLER:
+
+8.1 Standard Success Envelope
+json
+{
+  "success": true,
+  "message": "Products retrieved successfully",
+  "data": { ... },
+  "errors": null
+}
+8.2 Standard Paginated Success Envelope (StandardPagination)
+json
+{
+  "success": true,
+  "message": "Products retrieved successfully",
+  "data": {
+    "items": [ ... ],
+    "pagination": {
+      "count": 39,
+      "page": 1,
+      "page_size": 12,
+      "total_pages": 4,
+      "next": "/api/v1/products/?page=2&page_size=12",
+      "previous": null
+    }
+  },
+  "errors": null
+}
+8.3 Standardized Error Envelopes
+
+All DRF exceptions (ValidationError, AuthenticationFailed, NotAuthenticated, PermissionDenied, Http404, and unhandled 500 errors) are intercepted by the custom exception handler:
+
+Validation Error (400 Bad Request): success: false, message: "Validation failed", data: null, errors: {"email": ["Enter a valid email address."], "quantity": ["Insufficient stock."]}.
+Authentication Error (401 Unauthorized): success: false, message: "Authentication credentials were not provided or are invalid.", data: null, errors: {"detail": "Token expired or invalid"}.
+Permission Error (403 Forbidden): success: false, message: "You do not have permission to perform this action.", data: null, errors: {"detail": "Forbidden"}.
+Not Found Error (404 Not Found): success: false, message: "Resource not found.", data: null, errors: {"detail": "Not found"}.
+Server Error (500 Internal Server Error): Logs full stack trace server-side; returns sanitized success: false, message: "An unexpected internal error occurred.", data: null, errors: {"detail": "Internal server error"} (never leaking raw DB tracebacks when DEBUG=False).
+STEP 9: DEVELOPMENT PHASE PLANNING
+Phase 0: Frontend Analysis & API Planning (Current Phase — Completed upon approval)
+Deliverables: Complete frontend audit, page/API/model blueprints, response contract, integration plan.
+Phase 1: Django Project Setup & Core Architecture (D:\tests\dukatech)
+Objectives: Initialize Django project, PostgreSQL database connection, .env configuration, CORS headers, media serving, core utilities (BaseUUIDModel, APIResponse, custom exception handler, StandardPagination), and health check.
+Apps: core (shared module). Models: BaseUUIDModel (abstract).
+APIs: #1 GET /api/v1/health/.
+Dependencies: Python, Django, DRF, psycopg, django-cors-headers, django-environ.
+Testing & Deliverables: Health check returns 200 OK in APIResponse format; PostgreSQL migrations verify cleanly.
+Phase 2: Authentication & User Management
+Objectives: Implement custom email User, CustomerProfile, JWT auth lifecycle, registration, login, token refresh, logout blacklist, and optional password reset/email verification.
+Apps: accounts. Models: User, CustomerProfile.
+APIs: #2–#7, #36–#38 (Register, Login, Refresh, Logout, Profile GET/PATCH, plus optional Forgot/Reset/Verify/Change Password).
+Dependencies: Phase 1 + djangorestframework-simplejwt.
+Testing & Deliverables: Auth unit/API tests covering registration, duplicate email rejection, JWT login/refresh, blacklisted logout rejection, and profile update.
+Phase 3: Category, Brand & Homepage Banner Management
+Objectives: Build 3-level category taxonomy, shortcut categories, brands directory, and homepage HeroSlider/PromoBento banners.
+Apps: catalog, promotions. Models: Category, Brand, Banner.
+APIs: #8–#12 (Categories tree, shortcuts, category detail, brands, banners).
+Dependencies: Phase 1.
+Testing & Deliverables: Seed script/fixture loading 8 root categories, subcategories, 18 brands, 3 hero slides, and 5 promo bento items; endpoint tests verify tree nesting.
+Phase 4: Product Catalog, Images, Variants & Inventory
+Objectives: Model Product, ProductImage, ProductVariant, and Inventory; implement Product Detail (slug), Related Products, and Stock Availability APIs.
+Apps: catalog, inventory. Models: Product, ProductImage, ProductVariant, Inventory.
+APIs: #16–#18 (Product detail, related products, availability).
+Dependencies: Phase 3.
+Testing & Deliverables: Seed 39 catalog electronics products with images & specs; PDP endpoint returns zero N+1 queries (select_related/prefetch_related).
+Phase 5: Product Search, Filters, Sorting & Facets
+Objectives: Build paginated catalog endpoint supporting keyword search, multi-brand, subcategory, price range, stock status, sale filter, rating threshold, sorting, dynamic facet counts, and header autocomplete.
+Apps: catalog. Models: Product, Category, Brand, Inventory.
+APIs: #13–#15 (GET /products/, GET /products/facets/, GET /search/autocomplete/).
+Dependencies: Phase 4 + django-filter.
+Testing & Deliverables: Integration tests for every filter combination (brand=Dell&min_price=50000&on_sale=true&ordering=price) and autocomplete response shape.
+Phase 6: Cart, Wishlist & Product Comparison
+Objectives: Implement guest-capable + authenticated Cart CRUD, guest-to-user merge on login, customer Wishlist toggle/clear, and Product Comparison endpoint.
+Apps: cart, wishlist, catalog. Models: Cart, CartItem, Wishlist, WishlistItem.
+APIs: #19–#23, #39–#42 (Compare, Cart CRUD/Clear/Merge, Wishlist List/Toggle/Clear).
+Dependencies: Phases 2 & 4.
+Testing & Deliverables: Tests verifying stock caps when adding to cart, cart subtotal math, guest cart merging on login, wishlist toggle, and max-4 product comparison.
+Phase 7: Shipping Address Management
+Objectives: Implement customer address book CRUD with single default-address constraint and ownership protection.
+Apps: accounts. Models: ShippingAddress.
+APIs: #43–#45 (Address List/Create, Detail/Update/Delete, Set Default).
+Dependencies: Phase 2.
+Testing & Deliverables: Tests proving users cannot read/modify another user's addresses (403/404) and default flag switches atomically.
+Phase 8: Checkout & Order Management
+Objectives: Implement ShippingMethod, atomic checkout order placement (transaction.atomic + select_for_update() stock deduction), order history, detail, and optional pending-order cancellation.
+Apps: orders. Models: ShippingMethod, Order, OrderItem.
+APIs: #26, #46–#49 (Shipping methods, Place order, Order history, Order detail, Cancel order).
+Dependencies: Phases 4, 6, 7.
+Testing & Deliverables: Concurrency/oversell tests confirming simultaneous checkout cannot drive inventory negative; price snapshots remain immutable even if product price changes later.
+Phase 9: Payment Integration
+Objectives: Implement payment methods list, payment initiation (supporting simulated/sandbox M-Pesa STK, Card, COD adapters), signed webhook processing, and payment status polling.
+Apps: payments. Models: Payment.
+APIs: #27–#28, #50–#51 (Payment methods, Initiate, Status poll, Webhook).
+Dependencies: Phase 8.
+Testing & Deliverables: Idempotent webhook tests marking orders paid and preventing duplicate payment application.
+Phase 10: Coupons, Discounts, Reviews & Ratings
+Objectives: Add server-validated Coupon engine (DUKA10, SAVE500, TECH2026), cart coupon apply/remove endpoints, and customer product Review submission with automatic Product.rating / review_count updates.
+Apps: promotions, reviews. Models: Coupon, Review.
+APIs: #24–#25, #29, #52 (Apply/remove coupon, List/create product reviews, Edit/delete own review).
+Dependencies: Phases 4, 6, 8.
+Testing & Deliverables: Coupon edge-case tests (expired, inactive, min spend, max usage) and rating recalculation tests.
+Phase 11: Blog, Contact, Callbacks & Notifications
+Objectives: Implement Blog categories/articles, Contact Us & Request Callback submission APIs, optional store info API, and async/logged email notifications (NotificationLog).
+Apps: content. Models: BlogCategory, BlogPost, ContactInquiry, CallbackRequest, NotificationLog.
+APIs: #30–#35 (Blog categories, posts, post detail, contact, callbacks, store info).
+Dependencies: Phase 2 (for blog author & email notifications).
+Testing & Deliverables: Tests for blog category filtering, lead validation, and email dispatch logging.
+Phase 12: Admin APIs & Final End-to-End Integration
+Objectives: Expose staff-protected Admin CRUD ViewSets, inventory stock adjustment, order fulfillment status transitions, dashboard metrics, OpenAPI/Swagger documentation (drf-spectacular), and full frontend-to-backend integration verification.
+Apps: All apps (admin routers). Models: All models.
+APIs: #53–#62 (All 10 Admin APIs).
+Dependencies: Phases 1–11.
+Testing & Deliverables: Role-isolation tests verifying regular customers receive 403 Forbidden on /api/v1/admin/*, plus end-to-end React + Django smoke testing.
+STEP 10: FINAL API SUMMARY
+Total Unique Frontend Pages Discovered: 13 unique page components across 18 React Router route patterns (plus * fallback).
+Total Backend Modules Recommended: 10 domain Django apps (accounts, catalog, inventory, cart, wishlist, orders, payments, promotions, reviews, content) + 1 shared core package.
+Total Database Models Planned: 25 models (covering all 19 named core entities + ShippingMethod, Banner, BlogCategory, ContactInquiry, CallbackRequest, NotificationLog).
+Total Unique API Endpoints Required: 62 (51 Essential + 11 Optional).
+Total Public & Guest-Session APIs: 35 (includes 28 pure AllowAny endpoints + 6 guest-session-capable Cart/Coupon endpoints + 1 IsAuthenticatedOrReadOnly Review endpoint).
+Total Authenticated Customer APIs: 17 (IsAuthenticated + object-ownership permissions).
+Total Admin APIs: 10 (IsAdminUser).
+APIs Grouped by Development Phase (35 + 17 + 10 = 62):
+Phase 1: 1 (#1)
+Phase 2: 9 (#2–#7, #36–#38)
+Phase 3: 5 (#8–#12)
+Phase 4: 3 (#16–#18)
+Phase 5: 3 (#13–#15)
+Phase 6: 9 (#19–#23, #39–#42)
+Phase 7: 3 (#43–#45)
+Phase 8: 5 (#26, #46–#49)
+Phase 9: 4 (#27–#28, #50–#51)
+Phase 10: 4 (#24–#25, #29, #52)
+Phase 11: 6 (#30–#35)
+Phase 12: 10 (#53–#62)
+Estimated Development Complexity: Medium-High — core CRUD and filtering are standard DRF patterns, while guest-to-user cart merging, atomic inventory reservation/deduction during checkout, and idempotent payment webhooks require careful transaction engineering.
+Recommended Development Order: Phase 1 → Phase 2 → Phase 3 → Phase 4 → Phase 5 → Phase 6 → Phase 7 → Phase 8 → Phase 9 → Phase 10 → Phase 11 → Phase 12 (progressing cleanly from infrastructure & auth -> catalog & search -> stateful cart/checkout/payments -> marketing/content -> admin).
+STEP 11: FRONTEND INTEGRATION PLAN (NO CODE MODIFIED NOW)
+
+Once backend phases are built, the existing React storefront will transition cleanly from dummy JS files & localStorage to Django REST APIs via the following plan:
+
+HTTP Client & Environment Config:
+Install axios in the React workspace and add .env variables (VITE_API_BASE_URL=http://localhost:8000/api/v1 and VITE_MEDIA_BASE_URL=http://localhost:8000).
+Create a centralized src/api/client.js Axios instance with baseURL, JSON headers, and X-Cart-Session header injection for guest carts.
+JWT Token Handling & Interceptors:
+Request interceptor attaches Authorization: Bearer <access_token>.
+Response interceptor catches 401 Unauthorized, queues concurrent failing requests while calling POST /auth/token/refresh/ once, retries queued requests, or logs out cleanly if the refresh token has expired.
+CORS & Media URLs:
+Configure django-cors-headers (CORS_ALLOWED_ORIGINS = ["http://localhost:5173", "http://localhost:5174"], CORS_ALLOW_CREDENTIALS = True, CORS_ALLOW_HEADERS allowing X-Cart-Session).
+Django serializers return absolute URLs (request.build_absolute_uri(...)) for ProductImage, Category, Banner, and BlogPost media so existing <img> components render unchanged.
+Standardized Error & Loading States:
+Axios response helper unwraps response.data.data on success and maps response.data.errors to form field errors & ToastContext.showToast().
+Replace simulated setTimeout loading in CategoryPage.jsx and add loading skeletons/spinners in HomePage.jsx, ProductDetailsPage.jsx, CheckoutPage.jsx, and AccountPage.jsx during async requests.
+Context & Component Synchronization Map (Components/files to update later):
+AuthContext.jsx / LoginPage.jsx / RegisterPage.jsx / AccountPage.jsx: Replace localStorage mock user/orders/addresses with /auth/*, /account/profile/, /account/addresses/*, and /orders/*. Remove one-click demo bypass before production.
+CartContext.jsx / CartDrawer.jsx / CartPage.jsx: Hydrate from GET /cart/, mutate via /cart/items/, validate promo codes via /cart/apply-coupon/, and call POST /cart/merge/ right after login/registration. Keep X-Cart-Session UUID in localStorage only for guest tracking.
+WishlistContext.jsx / WishlistDrawer.jsx / WishlistPage.jsx: Sync authenticated wishlist via /wishlist/ and /wishlist/toggle/ (optionally keeping guest fallback until login).
+CompareContext.jsx / ComparePage.jsx: Keep up to 4 selected IDs/slugs locally and fetch live comparison specifications from GET /products/compare/?ids=....
+HomePage.jsx, Header.jsx, MegaMenu.jsx, MobileMenuDrawer.jsx, CategoryStrip.jsx, HeroSlider.jsx, PromoBento.jsx: Replace src/data/categories.js and src/data/banners.js with /categories/, /categories/shortcuts/, and /banners/.
+SearchBar.jsx, CategoryPage.jsx, ProductDetailsPage.jsx, QuickViewModal.jsx: Replace src/data/products.js imports with /search/autocomplete/, /products/, /products/facets/, /products/{slug}/, /products/{slug}/related/, and /products/{slug}/reviews/.
+CheckoutPage.jsx: Fetch /shipping-methods/ & /payments/methods/, submit POST /orders/, call POST /payments/initiate/, and display live order tracking confirmation.
+HomeBlogSection.jsx, BlogListPage.jsx, BlogDetailPage.jsx, InfoPage.jsx, RequestCallModal.jsx: Replace src/data/blog.js with /blog/*, wire /contact to POST /contact/, and wire RequestCallModal to POST /callbacks/.
