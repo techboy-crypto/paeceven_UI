@@ -15,6 +15,7 @@ import SearchBar from '../SearchBar/SearchBar';
 import MegaMenu from '../MegaMenu/MegaMenu';
 import MobileMenuDrawer from '../Navigation/MobileMenuDrawer';
 import RequestCallModal from './RequestCallModal';
+import PacevenLogo from '../Brand/PacevenLogo';
 import { useStoreData } from '../../context/StoreDataContext';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
@@ -107,29 +108,13 @@ export default function Header() {
                 <Menu className="w-6 h-6 text-white" />
               </button>
 
-              {/* Original SVG Logo Mark + Wordmark */}
-              <Link to="/" className="flex items-center gap-2 shrink-0 group">
-                <svg
-                  width="30"
-                  height="30"
-                  viewBox="0 0 36 36"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                  className="transition-transform group-hover:scale-105"
-                >
-                  <rect x="6" y="4" width="4" height="4" rx="1" fill="white" />
-                  <rect x="12" y="2" width="3" height="3" rx="0.75" fill="white" opacity="0.85" />
-                  <rect x="2" y="9" width="3" height="3" rx="0.75" fill="white" opacity="0.75" />
-                  <path
-                    d="M8 11H24C26.2091 11 28 12.7909 28 15V20.5C28 26.8 22.8 31.6 16.5 33.2L15.2 33.5C14.4 33.7 13.6 33.1 13.6 32.3V27.5H11C8.79086 27.5 7 25.7091 7 23.5V12C7 11.4477 7.44772 11 8 11Z"
-                    fill="white"
-                  />
-                  <path d="M15 16L22 19.5L15 23V16Z" fill="#1B4289" />
-                </svg>
-                <span className="text-[22px] sm:text-[24px] font-bold tracking-tight leading-none text-white">
-                  dukatech
-                </span>
+              {/* Paceven SVG Logo Mark + Wordmark */}
+              <Link to="/" aria-label="Paceven Home" className="flex items-center shrink-0 group">
+                <PacevenLogo
+                  variant="light"
+                  size="md"
+                  className="transition-transform group-hover:scale-[1.03]"
+                />
               </Link>
             </div>
 
@@ -214,7 +199,7 @@ export default function Header() {
                   <div className="pt-3 text-[12px] text-gray-600 space-y-1">
                     <p>
                       <span className="font-semibold text-gray-800">E-mail:</span>{' '}
-                      hello@dukatech-store.example
+                      hello@paceven.co.ke
                     </p>
                     <p>
                       <span className="font-semibold text-gray-800">Address:</span>{' '}
@@ -336,7 +321,7 @@ export default function Header() {
                     <>
                       <div className="px-4 py-2 border-b border-gray-100">
                         <p className="text-[12px] font-semibold text-gray-500">
-                          Welcome to DukaTech
+                          Welcome to Paceven
                         </p>
                       </div>
                       <Link

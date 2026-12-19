@@ -60,10 +60,10 @@ export function AuthProvider({ children }) {
       setUser(null);
       setOrders([]);
       setAddresses([]);
-      window.dispatchEvent(new CustomEvent('dukatech:session-changed'));
+      window.dispatchEvent(new CustomEvent('paceven:session-changed'));
     };
-    window.addEventListener('dukatech:auth-expired', onAuthExpired);
-    return () => window.removeEventListener('dukatech:auth-expired', onAuthExpired);
+    window.addEventListener('paceven:auth-expired', onAuthExpired);
+    return () => window.removeEventListener('paceven:auth-expired', onAuthExpired);
   }, []);
 
   const persistAuthTokens = (data) => {
@@ -95,7 +95,7 @@ export function AuthProvider({ children }) {
     persistAuthTokens(data);
     await mergeGuestCartIfPresent();
     await hydrateAccountData();
-    window.dispatchEvent(new CustomEvent('dukatech:session-changed'));
+    window.dispatchEvent(new CustomEvent('paceven:session-changed'));
     return mapUserFromApi(data.user);
   };
 
@@ -121,7 +121,7 @@ export function AuthProvider({ children }) {
     persistAuthTokens(data);
     await mergeGuestCartIfPresent();
     await hydrateAccountData();
-    window.dispatchEvent(new CustomEvent('dukatech:session-changed'));
+    window.dispatchEvent(new CustomEvent('paceven:session-changed'));
     return mapUserFromApi(data.user);
   };
 
@@ -150,7 +150,7 @@ export function AuthProvider({ children }) {
       setUser(null);
       setOrders([]);
       setAddresses([]);
-      window.dispatchEvent(new CustomEvent('dukatech:session-changed'));
+      window.dispatchEvent(new CustomEvent('paceven:session-changed'));
     }
   };
 

@@ -272,7 +272,7 @@ export function mapBlogPostFromApi(post) {
     categorySlug: post.category_slug || '',
     date: dateText,
     readTime: post.read_time || '5 min read',
-    author: post.author_name || 'DukaTech Hardware Lab',
+    author: post.author_name || 'Paceven Hardware Lab',
     image: resolveMediaUrl(post.featured_image) || '/images/blog-routers.jpg',
     excerpt: post.excerpt || '',
     featured: Boolean(post.is_featured),

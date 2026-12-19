@@ -208,7 +208,7 @@ export default function CartPage() {
             <form onSubmit={handleApplyPromo} className="mb-4">
               <label className="block text-[12px] text-gray-600 mb-1.5">
                 Gift certificate or promo code (try{' '}
-                <strong className="text-gray-800">DUKA10</strong>)
+                <strong className="text-gray-800">SAVE500</strong>)
               </label>
               <div className="flex gap-2">
                 <input

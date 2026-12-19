@@ -9,7 +9,7 @@ export const BLOG_POSTS = [
     category: 'Buying Guides',
     date: 'June 21, 2026',
     readTime: '9 min read',
-    author: 'DukaTech Hardware Lab',
+    author: 'Paceven Hardware Lab',
     image: '/images/blog-routers.jpg',
     excerpt:
       'Having reliable access to the internet is crucial for any modern work or home environment. Learn how dual-band, Wi-Fi 6, mesh, and 5G routers differ so you can choose the ideal fit.',
@@ -105,7 +105,7 @@ export const BLOG_POSTS = [
     category: 'Buying Guides',
     date: 'July 15, 2025',
     readTime: '7 min read',
-    author: 'DukaTech Hardware Lab',
+    author: 'Paceven Hardware Lab',
     image: '/images/blog-office-net.jpg',
     excerpt:
       'From managed PoE switches and Cat6 patch panels to firewall gateways and battery backup, here is the foundational hardware checklist for a reliable SME office.',
@@ -134,7 +134,7 @@ export const BLOG_POSTS = [
     category: 'Buying Guides',
     date: 'May 10, 2026',
     readTime: '5 min read',
-    author: 'DukaTech Computing Team',
+    author: 'Paceven Computing Team',
     image: '/images/prod-laptop-dell.jpg',
     excerpt:
       'Compare battery efficiency, integrated NPU AI acceleration, RAM upgradability, and display panels across modern ASUS, Dell, HP, and Lenovo business laptops.',

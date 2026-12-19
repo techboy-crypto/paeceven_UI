@@ -1,4 +1,4 @@
-// Complete frontend catalog inspired by Dukatech electronics storefront
+// Complete frontend catalog inspired by Paceven electronics storefront
 
 export const PRODUCTS = [
   // === COMPUTING: LAPTOPS ===

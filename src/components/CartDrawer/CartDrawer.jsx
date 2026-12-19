@@ -24,7 +24,7 @@ export default function CartDrawer() {
         onClick={closeDrawer}
       />
 
-      {/* Drawer Panel (380px wide matching Dukatech) */}
+      {/* Drawer Panel (380px wide matching Paceven) */}
       <aside
         role="dialog"
         aria-modal="true"

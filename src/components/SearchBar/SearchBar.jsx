@@ -146,7 +146,7 @@ export default function SearchBar({ mobile = false, onNavigate }) {
         </button>
       </form>
 
-      {/* Autocomplete Overlay matching Dukatech FiboSearch */}
+      {/* Autocomplete Overlay matching Paceven FiboSearch */}
       {open && query.trim().length > 0 && (
         <div className="absolute left-0 right-0 top-full mt-1.5 bg-white text-gray-900 rounded-xl shadow-2xl border border-gray-200 overflow-hidden z-[90] animate-fade-slide">
           {results.categories.length === 0 && results.products.length === 0 ? (

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, LayoutGrid } from 'lucide-react';
 import { useStoreData } from '../../context/StoreDataContext';
+import PacevenLogo from '../Brand/PacevenLogo';
 
 export default function MegaMenu({ activeCategoryId, onSelectCategory, onClose }) {
   const { categories: mainCategories } = useStoreData();
@@ -114,14 +115,14 @@ export default function MegaMenu({ activeCategoryId, onSelectCategory, onClose }
           </div>
         </div>
 
-        {/* Right Promo Card matching Dukatech MegaMenu */}
+        {/* Right Promo Card matching Paceven MegaMenu */}
         <div className="p-5 bg-gray-50/70 border-l border-gray-100 flex items-center justify-center">
           <div className="w-full h-full rounded-xl bg-gray-100/90 border border-gray-200/70 p-6 flex flex-col items-center justify-center text-center">
             <span className="text-[11px] font-bold uppercase tracking-widest text-[#1B4289] mb-2">
               Featured Store
             </span>
-            <h4 className="text-[18px] font-bold text-gray-900 mb-2">
-              DukaTech
+            <h4 className="mb-3">
+              <PacevenLogo variant="dark" size="sm" />
             </h4>
             <p className="text-[12.5px] text-gray-500 leading-relaxed mb-5 max-w-[190px]">
               Genuine computing, networking, photography &amp; smart appliances curated for demanding setups.

@@ -3,7 +3,7 @@ import { apiClient, unwrapData } from '../api/client';
 import { mapProductFromApi } from '../api/mappers';
 
 const CompareContext = createContext(null);
-const COMPARE_KEY = 'dukatech_compare_v1';
+const COMPARE_KEY = 'paceven_compare_v1';
 const MAX_COMPARE = 4;
 
 export function CompareProvider({ children }) {

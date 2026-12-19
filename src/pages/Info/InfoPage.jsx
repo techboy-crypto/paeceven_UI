@@ -62,7 +62,7 @@ const FALLBACK_INFO_CONTENT = {
     ],
   },
   about: {
-    title: 'About DukaTech Storefront',
+    title: 'About Paceven Storefront',
     subtitle: 'Modern electronics shopping for workstations, networking, gaming, and imaging.',
     sections: [
       {
@@ -80,8 +80,8 @@ const FALLBACK_INFO_CONTENT = {
     subtitle: 'Share tech flexibility with colleagues, family, and friends.',
     sections: [
       {
-        heading: 'Use Code DUKA10 or SAVE500 in Cart',
-        body: 'Try applying promotional codes DUKA10 (10% off), SAVE500 (KSh 500 off), or TECH2026 (5% off) inside the Shopping Cart page.',
+        heading: 'Use Code SAVE500 or TECH2026 in Cart',
+        body: 'Try applying promotional codes PACE10 (10% off), SAVE500 (KSh 500 off), or TECH2026 (5% off) inside the Shopping Cart page.',
       },
     ],
   },
@@ -330,7 +330,7 @@ export default function InfoPage({ pageType }) {
                 <Mail className="w-5 h-5 text-[#AC2629] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-gray-900">Email</p>
-                  <p>{storeInfo?.email || 'hello@dukatech-store.example'}</p>
+                  <p>{storeInfo?.email || 'hello@paceven.co.ke'}</p>
                 </div>
               </div>
             </div>

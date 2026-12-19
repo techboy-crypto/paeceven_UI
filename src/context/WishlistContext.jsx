@@ -4,7 +4,7 @@ import { mapProductFromApi } from '../api/mappers';
 import { useAuth } from './AuthContext';
 
 const WishlistContext = createContext(null);
-const WISHLIST_KEY = 'dukatech_wishlist_v1';
+const WISHLIST_KEY = 'paceven_wishlist_v1';
 
 export function WishlistProvider({ children }) {
   const { isAuthenticated } = useAuth();

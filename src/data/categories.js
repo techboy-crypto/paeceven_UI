@@ -1,4 +1,4 @@
-// Full 8-category Dukatech taxonomy & homepage shortcut cards
+// Full 8-category Paceven taxonomy & homepage shortcut cards
 
 export const MAIN_CATEGORIES = [
   {
@@ -221,7 +221,7 @@ export const MAIN_CATEGORIES = [
   },
 ];
 
-// 8 Shortcut cards right below Hero Slider matching Dukatech
+// 8 Shortcut cards right below Hero Slider matching Paceven
 export const SHORTCUT_CATEGORIES = [
   {
     id: 'laptops',

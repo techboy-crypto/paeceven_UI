@@ -52,7 +52,7 @@ export default function RegisterPage() {
       });
       showToast({
         title: 'Account created',
-        message: `Welcome to DukaTech, ${form.firstName.trim()}!`,
+        message: `Welcome to Paceven, ${form.firstName.trim()}!`,
       });
       navigate('/account');
     } catch (err) {

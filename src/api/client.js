@@ -5,8 +5,8 @@ export const API_BASE_URL =
 export const MEDIA_BASE_URL =
   import.meta.env.VITE_MEDIA_BASE_URL || 'http://localhost:8000';
 
-const TOKENS_KEY = 'dukatech_tokens_v1';
-const CART_SESSION_KEY = 'dukatech_cart_session_v1';
+const TOKENS_KEY = 'paceven_tokens_v1';
+const CART_SESSION_KEY = 'paceven_cart_session_v1';
 
 export function getStoredTokens() {
   try {
@@ -122,7 +122,7 @@ apiClient.interceptors.response.use(
       const tokens = getStoredTokens();
       if (!tokens?.refresh) {
         clearStoredTokens();
-        window.dispatchEvent(new CustomEvent('dukatech:auth-expired'));
+        window.dispatchEvent(new CustomEvent('paceven:auth-expired'));
         return Promise.reject(error);
       }
 
@@ -156,7 +156,7 @@ apiClient.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError, null);
         clearStoredTokens();
-        window.dispatchEvent(new CustomEvent('dukatech:auth-expired'));
+        window.dispatchEvent(new CustomEvent('paceven:auth-expired'));
         return Promise.reject(refreshError);
       } finally {
         isRefreshing = false;

@@ -47,7 +47,7 @@ export default function Footer() {
   return (
     <footer className="bg-white border-t border-gray-200 mt-14">
       <div className="dt-container py-10">
-        {/* Desktop 4-Column Grid matching Dukatech Footer */}
+        {/* Desktop 4-Column Grid matching Paceven Footer */}
         <div className="hidden md:grid md:grid-cols-4 gap-8">
           {FOOTER_COLUMNS.map((col) => (
             <div key={col.id}>
@@ -77,10 +77,10 @@ export default function Footer() {
               <li>Sat 9:00a.m – 2:30p.m</li>
               <li>
                 <a
-                  href="mailto:hello@dukatech-store.example"
+                  href="mailto:hello@paceven.co.ke"
                   className="hover:text-[#1B4289] transition-colors"
                 >
-                  hello@dukatech-store.example
+                  hello@paceven.co.ke
                 </a>
               </li>
             </ul>
@@ -138,7 +138,7 @@ export default function Footer() {
                 <li>Tech Hub Plaza M2, Kimathi Way, Nairobi</li>
                 <li>+254 700 123 456</li>
                 <li>Mon–Fri 8:00a.m – 5:30p.m • Sat 9:00a.m – 2:30p.m</li>
-                <li>hello@dukatech-store.example</li>
+                <li>hello@paceven.co.ke</li>
               </ul>
             )}
           </div>
@@ -148,7 +148,7 @@ export default function Footer() {
       {/* Bottom Copyright & Social Row */}
       <div className="border-t border-gray-200 bg-white">
         <div className="dt-container py-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-[12.5px] text-gray-400">
-          <p>&copy; {new Date().getFullYear()} DukaTech Electronics Storefront (Demo). All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Paceven Electronics Storefront. All rights reserved.</p>
           <div className="flex items-center gap-3">
             <Link
               to="/contact"

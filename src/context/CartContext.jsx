@@ -32,8 +32,8 @@ export function CartProvider({ children }) {
     const onSessionChanged = () => {
       fetchCart();
     };
-    window.addEventListener('dukatech:session-changed', onSessionChanged);
-    return () => window.removeEventListener('dukatech:session-changed', onSessionChanged);
+    window.addEventListener('paceven:session-changed', onSessionChanged);
+    return () => window.removeEventListener('paceven:session-changed', onSessionChanged);
   }, [fetchCart]);
 
   const addToCart = async (product, qty = 1, openDrawer = true, variantId = null) => {

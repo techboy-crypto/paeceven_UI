@@ -53,7 +53,7 @@ export default function LoginPage() {
 
       <div className="max-w-md mx-auto rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 shadow-sm">
         <h1 className="text-[24px] font-extrabold text-gray-900 mb-1">
-          Sign in to DukaTech
+          Sign in to Paceven
         </h1>
         <p className="text-[13px] text-gray-500 mb-6">
           Access your orders, saved wishlist, and shipping address book.
@@ -111,7 +111,7 @@ export default function LoginPage() {
 
         <div className="mt-5 pt-4 border-t border-gray-100">
           <p className="text-center text-[13px] text-gray-600">
-            New to DukaTech?{' '}
+            New to Paceven?{' '}
             <Link to="/register" className="font-semibold text-[#1B4289] hover:underline">
               Create an account
             </Link>
