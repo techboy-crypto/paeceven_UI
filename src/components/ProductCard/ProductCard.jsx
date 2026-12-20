@@ -142,7 +142,7 @@ export default function ProductCard({ product, view = 'grid', onQuickView }) {
 
         <div className="flex flex-col justify-between md:border-l md:border-gray-100 md:pl-5 gap-3">
           <div>
-            <div className="text-[18px] font-bold text-gray-900">
+            <div className="text-[18px] font-bold text-[#FF4800]">
               {formatPrice(product.price)}
             </div>
             {discount > 0 && (
@@ -160,7 +160,7 @@ export default function ProductCard({ product, view = 'grid', onQuickView }) {
           <button
             type="button"
             onClick={handleAddToCart}
-            className="w-full py-2.5 px-4 rounded-lg bg-[#AC2629] hover:bg-[#8f1d20] text-white font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-b from-[#FF6900] to-[#FF4000] hover:from-[#E83D00] hover:to-[#E83D00] text-white font-semibold text-[13px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
           >
             <ShoppingCart className="w-4 h-4" />
             Add to cart
@@ -322,7 +322,7 @@ export default function ProductCard({ product, view = 'grid', onQuickView }) {
 
         <div className="flex items-end justify-between gap-2 pt-2 border-t border-gray-100">
           <div className="min-w-0">
-            <div className="text-[15px] font-bold text-gray-900 leading-tight truncate">
+            <div className="text-[15px] font-bold text-[#FF4800] leading-tight truncate">
               {formatPrice(product.price)}
             </div>
             {discount > 0 && (
@@ -342,7 +342,7 @@ export default function ProductCard({ product, view = 'grid', onQuickView }) {
             onClick={handleAddToCart}
             title="Add to cart"
             aria-label={`Add ${product.name} to cart`}
-            className="w-9 h-9 rounded-full bg-[#AC2629] hover:bg-[#8f1d20] text-white flex items-center justify-center shrink-0 transition-transform active:scale-95 shadow-xs cursor-pointer"
+            className="w-9 h-9 rounded-full bg-gradient-to-b from-[#FF6900] to-[#FF4000] hover:from-[#E83D00] hover:to-[#E83D00] text-white flex items-center justify-center shrink-0 transition-transform active:scale-95 shadow-xs cursor-pointer"
           >
             <ShoppingCart className="w-4 h-4" />
           </button>

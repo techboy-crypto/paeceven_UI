@@ -133,7 +133,7 @@ export default function QuickViewModal({ product, onClose }) {
             </div>
 
             <div className="mb-3 pb-3 border-b border-gray-100">
-              <div className="text-[22px] font-extrabold text-gray-900">
+              <div className="text-[22px] font-extrabold text-[#FF4800]">
                 {formatPrice(product.price)}
               </div>
               {discount > 0 && (
@@ -187,7 +187,7 @@ export default function QuickViewModal({ product, onClose }) {
                 <button
                   type="button"
                   onClick={handleAdd}
-                  className="flex-1 h-10 rounded-full bg-[#AC2629] hover:bg-[#8f1d20] text-white font-semibold text-[13.5px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="flex-1 h-10 rounded-full bg-gradient-to-b from-[#FF7900] to-[#FF4000] hover:from-[#E64000] hover:to-[#E64000] border border-[#FF4800] text-white font-semibold text-[13.5px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <ShoppingCart className="w-4 h-4" />
                   Add to cart

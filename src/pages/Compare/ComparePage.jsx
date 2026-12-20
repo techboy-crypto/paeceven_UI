@@ -174,7 +174,7 @@ export default function ComparePage() {
                         <span>{(prod.rating || 0).toFixed(1)}</span>
                         <span>({prod.reviewCount || 0})</span>
                       </div>
-                      <div className="text-[16px] font-extrabold text-[#AC2629] mb-3">
+                      <div className="text-[16px] font-extrabold text-[#FF4800] mb-3">
                         {formatPrice(prod.price)}
                       </div>
                       <button
@@ -190,7 +190,7 @@ export default function ComparePage() {
                             });
                           }
                         }}
-                        className="mt-auto w-full py-2 px-3 rounded-full bg-[#AC2629] hover:bg-[#8f1d20] text-white text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="mt-auto w-full py-2 px-3 rounded-full bg-gradient-to-b from-[#FF7900] to-[#FF4000] hover:from-[#E64000] hover:to-[#E64000] border border-[#FF4800] text-white text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         <ShoppingCart className="w-3.5 h-3.5" />
                         Add to Cart
@@ -242,7 +242,7 @@ export default function ComparePage() {
                   <p className="text-[12.5px] font-semibold text-gray-900 line-clamp-2">
                     {prod.name}
                   </p>
-                  <p className="text-[12.5px] font-bold text-[#1B4289] mt-0.5">
+                  <p className="text-[12.5px] font-bold text-[#FF4800] mt-0.5">
                     {formatPrice(prod.price)}
                   </p>
                 </div>

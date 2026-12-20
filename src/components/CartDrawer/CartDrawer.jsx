@@ -109,7 +109,7 @@ export default function CartDrawer() {
                     </p>
 
                     <div className="flex items-center justify-between gap-2 mt-2">
-                      <span className="text-[13.5px] font-bold text-[#AC2629]">
+                      <span className="text-[13.5px] font-bold text-[#FF4800]">
                         {formatPrice(item.price)}
                       </span>
 
@@ -147,7 +147,7 @@ export default function CartDrawer() {
           <div className="border-t border-gray-200 px-5 py-4 bg-white space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[14px] text-gray-600">Subtotal</span>
-              <span className="text-[16px] font-bold text-gray-900">
+              <span className="text-[16px] font-bold text-[#FF4800]">
                 {formatPrice(subtotal)}
               </span>
             </div>

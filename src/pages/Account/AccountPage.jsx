@@ -411,7 +411,7 @@ export default function AccountPage() {
                           >
                             {item.name}
                           </Link>
-                          <p className="text-[13px] font-bold text-[#AC2629]">
+                          <p className="text-[13px] font-bold text-[#FF4800]">
                             {formatPrice(item.price)}
                           </p>
                         </div>
@@ -420,7 +420,7 @@ export default function AccountPage() {
                         <button
                           type="button"
                           onClick={() => addToCart(item, 1, true)}
-                          className="px-3.5 py-1.5 rounded-full bg-[#AC2629] text-white text-[12px] font-semibold cursor-pointer"
+                          className="px-3.5 py-1.5 rounded-full bg-gradient-to-b from-[#FF6900] to-[#FF4000] hover:from-[#E83D00] hover:to-[#E83D00] text-white text-[12px] font-semibold cursor-pointer"
                         >
                           Add to cart
                         </button>
@@ -474,7 +474,10 @@ export default function AccountPage() {
                             {item.name}
                           </Link>
                           <p className="text-[12px] text-gray-500">
-                            {item.brand} • {item.model} • {formatPrice(item.price)}
+                            {item.brand} • {item.model} •{' '}
+                            <span className="font-semibold text-[#FF4800]">
+                              {formatPrice(item.price)}
+                            </span>
                           </p>
                         </div>
                       </div>

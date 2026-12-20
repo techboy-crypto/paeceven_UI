@@ -645,7 +645,7 @@ export default function CheckoutPage() {
                     </p>
                     <p className="text-[11.5px] text-gray-500">Qty: {item.quantity}</p>
                   </div>
-                  <span className="text-[12.5px] font-bold text-gray-900 shrink-0">
+                  <span className="text-[12.5px] font-bold text-[#FF4800] shrink-0">
                     {formatPrice(item.price * item.quantity)}
                   </span>
                 </div>
@@ -673,7 +673,7 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between pt-3 border-t border-gray-200">
                 <span className="text-[15px] font-bold text-gray-900">Total</span>
-                <span className="text-[19px] font-extrabold text-[#AC2629]">
+                <span className="text-[19px] font-extrabold text-[#FF4800]">
                   {formatPrice(finalTotal)}
                 </span>
               </div>

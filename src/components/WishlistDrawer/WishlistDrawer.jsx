@@ -82,7 +82,7 @@ export default function WishlistDrawer() {
                     >
                       {item.name}
                     </Link>
-                    <p className="text-[13.5px] font-bold text-[#AC2629] mt-1">
+                    <p className="text-[13.5px] font-bold text-[#FF4800] mt-1">
                       {formatPrice(item.price)}
                     </p>
                     <div className="flex items-center gap-2 mt-2">
@@ -99,7 +99,7 @@ export default function WishlistDrawer() {
                             });
                           }
                         }}
-                        className="px-3 py-1.5 rounded-md bg-[#AC2629] hover:bg-[#8f1d20] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                        className="px-3 py-1.5 rounded-md bg-gradient-to-b from-[#FF6900] to-[#FF4000] hover:from-[#E83D00] hover:to-[#E83D00] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                       >
                         <ShoppingCart className="w-3 h-3" />
                         Add to Cart
