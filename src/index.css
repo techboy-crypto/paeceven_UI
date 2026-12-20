@@ -5,9 +5,12 @@
   --foreground: #020817;
   --muted: #64748b;
   --border: #e5e7eb;
-  --dt-header-bg: #1b4289;
-  --dt-header-bg-dark: #14336b;
+  --dt-header-bg: #212121;
+  --dt-header-bg-dark: #164571;
   --dt-header-text: #ffffff;
+  --dt-footer-bg: #202224;
+  --dt-footer-surface: #303337;
+  --dt-footer-border: #55585c;
   --dt-accent: #ac2629;
   --dt-accent-hover: #8f1d20;
   --dt-green-new: #22c55e;

@@ -62,10 +62,10 @@ export default function Header() {
 
   return (
     <>
-      <header ref={headerRef} className="sticky top-0 z-50 w-full bg-[#1B4289] text-white shadow-sm">
+      <header ref={headerRef} className="sticky top-0 z-50 w-full bg-[#212121] text-white shadow-[0_3px_12px_rgba(0,0,0,0.125)]">
         {/* Top Information Bar (Desktop >= lg) */}
-        <div className="hidden lg:block border-b border-white/15 bg-[#1B4289]">
-          <div className="dt-container h-8 flex items-center justify-end gap-5 text-[12px] text-white/90">
+        <div className="hidden lg:block border-b border-white/10 bg-[#212121]">
+          <div className="dt-container h-8 flex items-center justify-end gap-5 text-[12px] text-white/80">
             <Link to="/info/delivery" className="hover:text-white transition-colors">
               Delivery and payment
             </Link>
@@ -142,7 +142,7 @@ export default function Header() {
                 className="relative p-2 rounded-lg hover:bg-white/10 cursor-pointer"
               >
                 <ShoppingCart className="w-5 h-5" />
-                <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#AC2629] text-white text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-b from-[#FF6900] to-[#FF4000] text-white text-[10px] font-bold flex items-center justify-center">
                   {itemCount}
                 </span>
               </button>
@@ -191,7 +191,7 @@ export default function Header() {
                         setPhoneDropdownOpen(false);
                         setCallbackModalOpen(true);
                       }}
-                      className="w-full py-2 px-4 rounded-full bg-[#AC2629] hover:bg-[#8f1d20] text-white font-semibold text-[12.5px] transition-colors cursor-pointer"
+                      className="w-full py-2 px-4 rounded-full bg-[#FF4800] hover:bg-[#e03f00] text-white font-semibold text-[12.5px] transition-colors cursor-pointer"
                     >
                       Request a call
                     </button>
@@ -219,7 +219,7 @@ export default function Header() {
               className="relative p-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
             >
               <BarChart2 className="w-5 h-5" />
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#AC2629] text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EC5858] text-white text-[10px] font-bold flex items-center justify-center">
                 {compareCount}
               </span>
             </button>
@@ -233,7 +233,7 @@ export default function Header() {
               className="relative p-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
             >
               <Heart className="w-5 h-5" />
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#AC2629] text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#EC5858] text-white text-[10px] font-bold flex items-center justify-center">
                 {wishlistCount}
               </span>
             </button>
@@ -268,7 +268,7 @@ export default function Header() {
                       <Link
                         to="/account"
                         onClick={() => setAccountDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-gray-700 hover:bg-gray-50 hover:text-[#1B4289]"
+                        className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-gray-700 hover:bg-[#FFF0E8] hover:text-[#FF4800]"
                       >
                         <User className="w-4 h-4" />
                         My Account
@@ -276,7 +276,7 @@ export default function Header() {
                       <Link
                         to="/account/orders"
                         onClick={() => setAccountDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-gray-700 hover:bg-gray-50 hover:text-[#1B4289]"
+                        className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-gray-700 hover:bg-[#FFF0E8] hover:text-[#FF4800]"
                       >
                         <Package className="w-4 h-4" />
                         My Orders
@@ -284,7 +284,7 @@ export default function Header() {
                       <Link
                         to="/wishlist"
                         onClick={() => setAccountDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-gray-700 hover:bg-gray-50 hover:text-[#1B4289]"
+                        className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-gray-700 hover:bg-[#FFF0E8] hover:text-[#FF4800]"
                       >
                         <Heart className="w-4 h-4" />
                         Wishlist ({wishlistCount})
@@ -292,7 +292,7 @@ export default function Header() {
                       <Link
                         to="/compare"
                         onClick={() => setAccountDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-gray-700 hover:bg-gray-50 hover:text-[#1B4289]"
+                        className="flex items-center gap-2.5 px-4 py-2 text-[13px] text-gray-700 hover:bg-[#FFF0E8] hover:text-[#FF4800]"
                       >
                         <BarChart2 className="w-4 h-4" />
                         Comparison List ({compareCount})
@@ -310,7 +310,7 @@ export default function Header() {
                             });
                             navigate('/');
                           }}
-                          className="w-full flex items-center gap-2.5 px-4 py-2 text-[13px] text-[#AC2629] hover:bg-red-50 cursor-pointer"
+                          className="w-full flex items-center gap-2.5 px-4 py-2 text-[13px] text-[#EC5858] hover:bg-red-50 cursor-pointer"
                         >
                           <LogOut className="w-4 h-4" />
                           Sign Out
@@ -327,7 +327,7 @@ export default function Header() {
                       <Link
                         to="/login"
                         onClick={() => setAccountDropdownOpen(false)}
-                        className="block px-4 py-2 text-[13px] font-semibold text-[#1B4289] hover:bg-gray-50"
+                        className="block px-4 py-2 text-[13px] font-semibold text-[#164571] hover:bg-[#FFF0E8] hover:text-[#FF4800]"
                       >
                         Sign In
                       </Link>
@@ -375,7 +375,7 @@ export default function Header() {
               className="relative p-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
             >
               <ShoppingCart className="w-5 h-5" />
-              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#AC2629] text-white text-[10px] font-bold flex items-center justify-center">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gradient-to-b from-[#FF6900] to-[#FF4000] text-white text-[10px] font-bold flex items-center justify-center">
                 {itemCount}
               </span>
             </button>
@@ -385,7 +385,7 @@ export default function Header() {
         {/* Desktop Category Navigation Strip (All 8 main categories with hover/click mega-menu) */}
         <nav
           aria-label="Main product categories"
-          className="hidden lg:block bg-white text-gray-700 border-b border-gray-200"
+          className="hidden lg:block bg-[#212121] text-white border-t border-white/10"
         >
           <div className="dt-container flex items-center justify-between gap-2 h-9 overflow-x-auto no-scrollbar">
             {mainCategories.map((cat) => {
@@ -401,8 +401,8 @@ export default function Header() {
                   onClick={() => setMegaOpen(false)}
                   className={`text-[12.5px] font-medium whitespace-nowrap py-2 border-b-2 transition-colors ${
                     isSelected
-                      ? 'border-[#AC2629] text-[#AC2629] font-semibold'
-                      : 'border-transparent hover:text-[#1B4289] hover:border-[#1B4289]'
+                      ? 'border-[#FF4800] text-[#FF4800] font-semibold'
+                      : 'border-transparent text-white/90 hover:text-[#FF4800] hover:border-[#FF4800]'
                   }`}
                 >
                   {cat.name}

@@ -92,8 +92,8 @@ export default function SearchBar({ mobile = false, onNavigate }) {
         onSubmit={handleSubmit}
         className={`flex items-center w-full transition-colors ${
           mobile
-            ? 'bg-white text-gray-900 rounded-full h-10 px-4 shadow-xs'
-            : 'bg-white/15 hover:bg-white/20 focus-within:bg-white focus-within:text-gray-900 rounded-lg h-10 px-3.5 border border-white/20 focus-within:border-white'
+            ? 'bg-[#343942] text-white rounded-full h-10 px-4 border border-[#777777] focus-within:border-white shadow-xs'
+            : 'bg-[#353A43] hover:bg-[#3d434d] focus-within:bg-[#353A43] text-white rounded-lg h-10 px-3.5 border border-[#C5C8CE] focus-within:border-white shadow-[0_2px_6px_rgba(0,0,0,0.3)]'
         }`}
       >
         <input
@@ -110,8 +110,8 @@ export default function SearchBar({ mobile = false, onNavigate }) {
           aria-label="Search products"
           className={`w-full bg-transparent text-[13.5px] outline-none ${
             mobile
-              ? 'text-gray-900 placeholder:text-gray-400 italic'
-              : 'text-current placeholder:text-white/75 focus:placeholder:text-gray-400'
+              ? 'text-white placeholder:text-white italic'
+              : 'text-white placeholder:text-white'
           }`}
         />
 
@@ -125,8 +125,8 @@ export default function SearchBar({ mobile = false, onNavigate }) {
             aria-label="Clear search"
             className={`p-1 mr-1 rounded-full transition-colors cursor-pointer ${
               mobile
-                ? 'text-gray-400 hover:text-gray-700'
-                : 'text-current/70 hover:text-current'
+                ? 'text-white/80 hover:text-white'
+                : 'text-white/80 hover:text-white'
             }`}
           >
             <X className="w-4 h-4" />
@@ -138,8 +138,8 @@ export default function SearchBar({ mobile = false, onNavigate }) {
           aria-label="Submit search"
           className={`p-1 transition-colors cursor-pointer ${
             mobile
-              ? 'text-gray-500 hover:text-[#1B4289]'
-              : 'text-current/85 hover:text-current'
+              ? 'text-white hover:text-[#FF5414]'
+              : 'text-white hover:text-[#FF5414]'
           }`}
         >
           <Search className="w-4 h-4" />
@@ -160,7 +160,7 @@ export default function SearchBar({ mobile = false, onNavigate }) {
                   setQuery('');
                   setOpen(false);
                 }}
-                className="mt-2 text-[12.5px] font-semibold text-[#1B4289] hover:underline cursor-pointer"
+                className="mt-2 text-[12.5px] font-semibold text-[#164571] hover:text-[#FF4800] hover:underline cursor-pointer"
               >
                 Clear search
               </button>
@@ -222,7 +222,7 @@ export default function SearchBar({ mobile = false, onNavigate }) {
                             </p>
                           </div>
                         </div>
-                        <span className="text-[13px] font-semibold text-gray-900 shrink-0">
+                        <span className="text-[13px] font-semibold text-[#FF4800] shrink-0">
                           {formatPrice(prod.price)}
                         </span>
                       </Link>
@@ -234,7 +234,7 @@ export default function SearchBar({ mobile = false, onNavigate }) {
               <Link
                 to={`/search?q=${encodeURIComponent(query.trim())}`}
                 onClick={handleSelect}
-                className="block py-2.5 text-center text-[12px] font-semibold uppercase tracking-wide text-gray-600 hover:text-[#1B4289] hover:bg-gray-50 transition-colors"
+                className="block py-2.5 text-center text-[12px] font-semibold uppercase tracking-wide text-gray-600 hover:text-[#FF4800] hover:bg-[#FFF0E8] transition-colors"
               >
                 See all products... ({results.total})
               </Link>

@@ -54,7 +54,7 @@ export default function WishlistPage() {
             <button
               type="button"
               onClick={handleAddAllToCart}
-              className="px-5 py-2.5 rounded-full bg-[#AC2629] hover:bg-[#8f1d20] text-white text-[13px] font-semibold inline-flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 rounded-full bg-gradient-to-b from-[#FF7900] to-[#FF4000] hover:from-[#E64000] hover:to-[#E64000] border border-[#FF4800] text-white text-[13px] font-semibold inline-flex items-center gap-2 cursor-pointer"
             >
               <ShoppingCart className="w-4 h-4" />
               Add All to Cart

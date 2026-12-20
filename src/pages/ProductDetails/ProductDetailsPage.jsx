@@ -403,7 +403,7 @@ export default function ProductDetailsPage() {
           <div className="rounded-2xl border border-gray-200 bg-white p-5 shadow-[0_6px_28px_rgba(2,8,23,0.08)]">
             <div className="flex items-start justify-between gap-3 mb-2">
               <div>
-                <div className="text-[24px] font-extrabold text-gray-900 leading-tight">
+                <div className="text-[24px] font-extrabold text-[#FF4800] leading-tight">
                   {formatPrice(displayPrice)}
                 </div>
                 {discount > 0 && (
@@ -452,7 +452,7 @@ export default function ProductDetailsPage() {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="flex-1 h-11 rounded-full bg-[#AC2629] hover:bg-[#8f1d20] text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="flex-1 h-11 rounded-full bg-gradient-to-b from-[#FF7900] to-[#FF4000] hover:from-[#E64000] hover:to-[#E64000] border border-[#FF4800] text-white font-semibold text-[14px] flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <ShoppingCart className="w-4 h-4" />
                 Add to cart
@@ -747,7 +747,7 @@ export default function ProductDetailsPage() {
               <p className="text-[12px] font-medium text-gray-700 truncate">
                 {product.name}
               </p>
-              <p className="text-[14px] font-extrabold text-gray-900">
+              <p className="text-[14px] font-extrabold text-[#FF4800]">
                 {formatPrice(displayPrice)}
               </p>
             </div>
@@ -755,7 +755,7 @@ export default function ProductDetailsPage() {
           <button
             type="button"
             onClick={handleAddToCart}
-            className="px-4 h-10 rounded-full bg-[#AC2629] hover:bg-[#8f1d20] text-white font-semibold text-[13px] flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="px-4 h-10 rounded-full bg-gradient-to-b from-[#FF7900] to-[#FF4000] hover:from-[#E64000] hover:to-[#E64000] border border-[#FF4800] text-white font-semibold text-[13px] flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <ShoppingCart className="w-4 h-4" />
             Add to cart

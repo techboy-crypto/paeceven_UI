@@ -112,7 +112,7 @@ export default function CartPage() {
                       <span className="block text-[10.5px] uppercase tracking-wider text-gray-400">
                         Unit price
                       </span>
-                      <span className="text-[14px] font-bold text-gray-900">
+                      <span className="text-[14px] font-bold text-[#FF4800]">
                         {formatPrice(item.price)}
                       </span>
                     </div>
@@ -148,7 +148,7 @@ export default function CartPage() {
                       <span className="block text-[10.5px] uppercase tracking-wider text-gray-400">
                         Total price
                       </span>
-                      <span className="text-[14.5px] font-extrabold text-gray-900">
+                      <span className="text-[14.5px] font-extrabold text-[#FF4800]">
                         {formatPrice(item.price * item.quantity)}
                       </span>
                     </div>
@@ -272,7 +272,7 @@ export default function CartPage() {
 
               <div className="flex items-center justify-between pt-3 border-t border-gray-200">
                 <span className="text-[15px] font-bold text-gray-900">Total cost</span>
-                <span className="text-[18px] font-extrabold text-gray-900">
+                <span className="text-[18px] font-extrabold text-[#FF4800]">
                   {formatPrice(totalAfterDiscount)}
                 </span>
               </div>

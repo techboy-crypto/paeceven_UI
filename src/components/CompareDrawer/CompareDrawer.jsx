@@ -82,7 +82,7 @@ export default function CompareDrawer() {
                     >
                       {item.name}
                     </Link>
-                    <p className="text-[13px] font-bold text-gray-900 mt-0.5">
+                    <p className="text-[13px] font-bold text-[#FF4800] mt-0.5">
                       {formatPrice(item.price)}
                     </p>
                   </div>
