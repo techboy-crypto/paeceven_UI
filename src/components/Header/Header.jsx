@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart2,
   ChevronDown,
@@ -9,6 +9,7 @@ import {
   Package,
   Phone,
   ShoppingCart,
+  Truck,
   User,
 } from 'lucide-react';
 import SearchBar from '../SearchBar/SearchBar';
@@ -32,17 +33,29 @@ export default function Header() {
   const [phoneDropdownOpen, setPhoneDropdownOpen] = useState(false);
   const [accountDropdownOpen, setAccountDropdownOpen] = useState(false);
   const [callbackModalOpen, setCallbackModalOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const phoneRef = useRef(null);
   const accountRef = useRef(null);
   const headerRef = useRef(null);
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const isHomePage = pathname === '/';
 
   const { itemCount, openDrawer: openCartDrawer } = useCart();
   const { wishlistCount, openDrawer: openWishlistDrawer } = useWishlist();
   const { compareCount, openDrawer: openCompareDrawer } = useCompare();
   const { isAuthenticated, user, logout } = useAuth();
   const { showToast } = useToast();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 24);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   useEffect(() => {
     const handleOutside = (e) => {
@@ -60,12 +73,19 @@ export default function Header() {
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
 
+  const useTransparentHeroBar = isHomePage && !isScrolled && !megaOpen;
+
   return (
     <>
-      <header ref={headerRef} className="sticky top-0 z-50 w-full bg-[#212121] text-white shadow-[0_3px_12px_rgba(0,0,0,0.125)]">
-        {/* Top Information Bar (Desktop >= lg) */}
-        <div className="hidden lg:block border-b border-white/10 bg-[#212121]">
-          <div className="dt-container h-8 flex items-center justify-end gap-5 text-[12px] text-white/80">
+      {/* Top Announcement & Information Bar */}
+      <div className="relative z-50 w-full bg-[#154377] text-white border-b border-white/10">
+        <div className="dt-container h-9 sm:h-10 flex items-center justify-between gap-4 text-[12px] sm:text-[13px]">
+          <div className="flex items-center gap-2 text-white font-normal truncate mx-auto lg:mx-0">
+            <Truck className="w-4 h-4 shrink-0 text-white" />
+            <span>Free Delivery on orders above Ksh 5,000</span>
+          </div>
+
+          <div className="hidden lg:flex items-center gap-5 text-[12px] text-white/90 shrink-0">
             <Link to="/info/delivery" className="hover:text-white transition-colors">
               Delivery and payment
             </Link>
@@ -83,12 +103,21 @@ export default function Header() {
             </Link>
           </div>
         </div>
+      </div>
 
+      <header
+        ref={headerRef}
+        className={`sticky top-0 z-50 w-full text-white transition-colors duration-200 ${
+          useTransparentHeroBar
+            ? 'bg-[#06121F]/90 lg:bg-transparent'
+            : 'bg-[#212121] shadow-[0_3px_12px_rgba(0,0,0,0.22)]'
+        }`}
+      >
         {/* Main Header Bar */}
-        <div className="dt-container py-2.5 lg:py-0 lg:h-16 flex flex-col lg:flex-row lg:items-center gap-2.5 lg:gap-5">
+        <div className="dt-container py-2.5 lg:py-0 lg:h-[68px] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-5">
           <div className="flex items-center justify-between lg:justify-start gap-3 sm:gap-4 w-full lg:w-auto shrink-0">
             <div className="flex items-center gap-2.5 sm:gap-3">
-              {/* Desktop MegaMenu Toggle / Mobile Drawer Toggle */}
+              {/* Mobile Drawer Toggle */}
               <button
                 type="button"
                 onClick={() => {
@@ -98,12 +127,9 @@ export default function Header() {
                     setMobileMenuOpen(true);
                   }
                 }}
-                onMouseEnter={() => {
-                  if (window.innerWidth >= 1024) setMegaOpen(true);
-                }}
                 aria-label="Open category menu"
                 aria-expanded={megaOpen}
-                className="p-1.5 -ml-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                className="lg:hidden p-1.5 -ml-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <Menu className="w-6 h-6 text-white" />
               </button>
@@ -149,8 +175,53 @@ export default function Header() {
             </div>
           </div>
 
+          {/* Primary Desktop Navigation Links */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden lg:flex items-center gap-5 xl:gap-6 text-[13.5px] xl:text-[14px] font-medium shrink-0"
+          >
+            <Link
+              to="/products"
+              className="text-white hover:text-[#FF4800] transition-colors whitespace-nowrap"
+            >
+              Shop
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMegaOpen((prev) => !prev)}
+              onMouseEnter={() => setMegaOpen(true)}
+              aria-expanded={megaOpen}
+              className={`flex items-center gap-1 transition-colors whitespace-nowrap cursor-pointer ${
+                megaOpen ? 'text-[#FF4800]' : 'text-white hover:text-[#FF4800]'
+              }`}
+            >
+              <span>Categories</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 transition-transform ${megaOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+            <Link
+              to="/category/computing"
+              className="text-white hover:text-[#FF4800] transition-colors whitespace-nowrap"
+            >
+              Computing
+            </Link>
+            <Link
+              to="/products?sale=true"
+              className="text-white hover:text-[#FF4800] transition-colors whitespace-nowrap"
+            >
+              Deals
+            </Link>
+            <Link
+              to="/contact"
+              className="text-white hover:text-[#FF4800] transition-colors whitespace-nowrap"
+            >
+              Support
+            </Link>
+          </nav>
+
           {/* Search Bar */}
-          <div className="flex-1 max-w-2xl">
+          <div className="w-full lg:w-[250px] xl:w-[290px] shrink-0">
             <div className="hidden lg:block">
               <SearchBar />
             </div>
@@ -160,17 +231,18 @@ export default function Header() {
           </div>
 
           {/* Desktop Right Utilities */}
-          <div className="hidden lg:flex items-center gap-4 shrink-0 ml-auto">
+          <div className="hidden lg:flex items-center gap-1.5 xl:gap-2.5 shrink-0">
             {/* Phone Dropdown */}
             <div ref={phoneRef} className="relative">
               <button
                 type="button"
                 onClick={() => setPhoneDropdownOpen((o) => !o)}
-                className="flex items-center gap-1.5 text-[13.5px] font-semibold hover:text-white/90 py-1.5 px-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
+                title="+254 700 123 456"
+                aria-label="Phone and callback options"
+                className="flex items-center gap-1 text-[13px] font-medium text-white hover:text-[#FF4800] py-2 px-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
               >
-                <Phone className="w-4 h-4 text-white/90" />
-                <span>+254 700 123 456</span>
-                <ChevronDown className="w-3.5 h-3.5 text-white/75" />
+                <Phone className="w-4 h-4" />
+                <span className="hidden 2xl:inline">+254 700 123 456</span>
               </button>
 
               {phoneDropdownOpen && (
@@ -382,35 +454,37 @@ export default function Header() {
           </div>
         </div>
 
-        {/* Desktop Category Navigation Strip (All 8 main categories with hover/click mega-menu) */}
-        <nav
-          aria-label="Main product categories"
-          className="hidden lg:block bg-[#212121] text-white border-t border-white/10"
-        >
-          <div className="dt-container flex items-center justify-between gap-2 h-9 overflow-x-auto no-scrollbar">
-            {mainCategories.map((cat) => {
-              const isSelected = megaOpen && currentMegaCat === cat.id;
-              return (
-                <Link
-                  key={cat.id}
-                  to={`/category/${cat.slug}`}
-                  onMouseEnter={() => {
-                    setActiveMegaCat(cat.id);
-                    setMegaOpen(true);
-                  }}
-                  onClick={() => setMegaOpen(false)}
-                  className={`text-[12.5px] font-medium whitespace-nowrap py-2 border-b-2 transition-colors ${
-                    isSelected
-                      ? 'border-[#FF4800] text-[#FF4800] font-semibold'
-                      : 'border-transparent text-white/90 hover:text-[#FF4800] hover:border-[#FF4800]'
-                  }`}
-                >
-                  {cat.name}
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
+        {/* Desktop Category Navigation Strip (shown on secondary pages; homepage uses primary Categories menu & Shop by Category) */}
+        {!isHomePage && (
+          <nav
+            aria-label="Main product categories"
+            className="hidden lg:block bg-[#212121] text-white border-t border-white/10"
+          >
+            <div className="dt-container flex items-center justify-between gap-2 h-9 overflow-x-auto no-scrollbar">
+              {mainCategories.map((cat) => {
+                const isSelected = megaOpen && currentMegaCat === cat.id;
+                return (
+                  <Link
+                    key={cat.id}
+                    to={`/category/${cat.slug}`}
+                    onMouseEnter={() => {
+                      setActiveMegaCat(cat.id);
+                      setMegaOpen(true);
+                    }}
+                    onClick={() => setMegaOpen(false)}
+                    className={`text-[12.5px] font-medium whitespace-nowrap py-2 border-b-2 transition-colors ${
+                      isSelected
+                        ? 'border-[#FF4800] text-[#FF4800] font-semibold'
+                        : 'border-transparent text-white/90 hover:text-[#FF4800] hover:border-[#FF4800]'
+                    }`}
+                  >
+                    {cat.name}
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
+        )}
 
         {/* Desktop Mega Menu Dropdown */}
         {megaOpen && (
