@@ -6,7 +6,12 @@ import { useWishlist } from '../../context/WishlistContext';
 import { useCompare } from '../../context/CompareContext';
 import { useToast } from '../../context/ToastContext';
 
-export default function ProductCard({ product, view = 'grid', onQuickView }) {
+export default function ProductCard({
+  product,
+  view = 'grid',
+  variant = 'default',
+  onQuickView,
+}) {
   const { addToCart } = useCart();
   const { isInWishlist, toggleWishlist } = useWishlist();
   const { isInCompare, toggleCompare } = useCompare();
@@ -72,6 +77,118 @@ export default function ProductCard({ product, view = 'grid', onQuickView }) {
     e.stopPropagation();
     if (onQuickView) onQuickView(product);
   };
+
+  if (variant === 'showcase') {
+    return (
+      <article className="group relative rounded-[20px] border border-[#EEEEEE] bg-white p-3.5 shadow-[0_3px_9px_rgba(0,0,0,0.08)] hover:shadow-[0_6px_18px_rgba(0,0,0,0.13)] transition-all duration-200 flex flex-col h-full">
+        {/* Top action row: Wishlist (always visible) + Quick View/Compare on hover */}
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+            {onQuickView && (
+              <button
+                type="button"
+                onClick={handleQuickView}
+                title="Quick view"
+                aria-label="Quick view product"
+                className="w-7 h-7 rounded-full border border-gray-200 bg-white text-gray-500 hover:border-[#FF4800] hover:text-[#FF4800] flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handleCompare}
+              title={inCompare ? 'Remove from Compare' : 'Compare product'}
+              aria-label={inCompare ? 'Remove from Compare' : 'Compare product'}
+              className={`w-7 h-7 rounded-full border flex items-center justify-center transition-colors cursor-pointer ${
+                inCompare
+                  ? 'bg-[#154377] border-[#154377] text-white opacity-100'
+                  : 'border-gray-200 bg-white text-gray-500 hover:border-[#154377] hover:text-[#154377]'
+              }`}
+            >
+              <BarChart2 className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleWishlist}
+            title={inWishlist ? 'Remove from Wishlist' : 'Add to Wishlist'}
+            aria-label={inWishlist ? 'Remove from Wishlist' : 'Add to Wishlist'}
+            className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+              inWishlist
+                ? 'text-[#FF4800]'
+                : 'text-[#101318] hover:text-[#FF4800]'
+            }`}
+          >
+            <Heart className={`w-5 h-5 ${inWishlist ? 'fill-[#FF4800]' : ''}`} />
+          </button>
+        </div>
+
+        {/* Product Image */}
+        <Link
+          to={`/product/${product.slug}`}
+          className="h-[145px] sm:h-[165px] w-full flex items-center justify-center p-2 mb-2.5 overflow-hidden"
+        >
+          <img
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+            className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
+          />
+        </Link>
+
+        {/* Product Title & Rating */}
+        <div className="flex-1 flex flex-col">
+          <h3 className="text-[14.5px] sm:text-[15.5px] font-bold text-[#101318] leading-[1.3] line-clamp-2 mb-1.5 min-h-[40px]">
+            <Link
+              to={`/product/${product.slug}`}
+              className="hover:text-[#FF4800] transition-colors"
+            >
+              {product.name}
+            </Link>
+          </h3>
+
+          <div className="flex items-center gap-1.5 text-[12px] text-gray-500 mb-3">
+            <div className="flex items-center gap-0.5 text-[#FF9500]">
+              <Star className="w-3.5 h-3.5 fill-[#FF9500] text-[#FF9500]" />
+              <span className="font-semibold text-[#101318]">
+                {(product.rating || 0).toFixed(1)}
+              </span>
+            </div>
+            <span className="text-gray-400">
+              ({product.reviewCount || 0}{' '}
+              {product.reviewCount === 1 ? 'review' : 'reviews'})
+            </span>
+          </div>
+
+          {/* Bottom Price & Circular Gradient Cart Button */}
+          <div className="mt-auto flex items-end justify-between gap-2 pt-1">
+            <div className="min-w-0">
+              <div className="text-[18px] sm:text-[19px] font-extrabold text-[#FF4800] leading-tight truncate">
+                {formatPrice(product.price)}
+              </div>
+              {discount > 0 && (
+                <div className="text-[11.5px] text-[#42454C] line-through leading-tight mt-0.5 truncate">
+                  {formatPrice(product.previousPrice)}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleAddToCart}
+              title="Add to cart"
+              aria-label={`Add ${product.name} to cart`}
+              className="w-[42px] h-[42px] rounded-full bg-gradient-to-b from-[#FF6900] to-[#FF4000] hover:from-[#E83D00] hover:to-[#E83D00] text-white flex items-center justify-center shrink-0 transition-transform active:scale-95 shadow-xs cursor-pointer"
+            >
+              <ShoppingCart className="w-[18px] h-[18px]" />
+            </button>
+          </div>
+        </div>
+      </article>
+    );
+  }
 
   if (view === 'list') {
     return (

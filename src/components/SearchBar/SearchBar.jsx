@@ -93,7 +93,7 @@ export default function SearchBar({ mobile = false, onNavigate }) {
         className={`flex items-center w-full transition-colors ${
           mobile
             ? 'bg-[#343942] text-white rounded-full h-10 px-4 border border-[#777777] focus-within:border-white shadow-xs'
-            : 'bg-[#353A43] hover:bg-[#3d434d] focus-within:bg-[#353A43] text-white rounded-lg h-10 px-3.5 border border-[#C5C8CE] focus-within:border-white shadow-[0_2px_6px_rgba(0,0,0,0.3)]'
+            : 'bg-[#353A43] hover:bg-[#3d434d] focus-within:bg-[#353A43] text-white rounded-full h-10 px-4 border border-[#C5C8CE]/85 focus-within:border-white shadow-[0_2px_6px_rgba(0,0,0,0.3)]'
         }`}
       >
         <input
@@ -106,12 +106,12 @@ export default function SearchBar({ mobile = false, onNavigate }) {
           onFocus={() => {
             if (query.trim()) setOpen(true);
           }}
-          placeholder="Search products, brands, or models..."
+          placeholder="Search Products"
           aria-label="Search products"
-          className={`w-full bg-transparent text-[13.5px] outline-none ${
+          className={`w-full bg-transparent text-[13.5px] font-medium outline-none ${
             mobile
-              ? 'text-white placeholder:text-white italic'
-              : 'text-white placeholder:text-white'
+              ? 'text-white placeholder:text-white/85'
+              : 'text-white placeholder:text-white/90'
           }`}
         />
 
