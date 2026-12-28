@@ -1,0 +1,59 @@
+
+name: Deploy Paceven Frontend
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build React
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: https://api.paceven.co.ke/api/v1
+          VITE_MEDIA_BASE_URL: https://api.paceven.co.ke
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/paceven.pem
+          chmod 600 ~/.ssh/paceven.pem
+          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+
+      - name: Copy frontend build
+        run: |
+          tar -czf frontend.tar.gz -C dist .
+          scp -i ~/.ssh/paceven.pem frontend.tar.gz \
+            ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:/home/ubuntu/
+
+      - name: Deploy frontend
+        run: |
+          ssh -i ~/.ssh/paceven.pem \
+            ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} << 'EOF'
+            sudo mkdir -p /var/www/paceven
+            sudo find /var/www/paceven -mindepth 1 -delete
+            sudo tar -xzf /home/ubuntu/frontend.tar.gz \
+              -C /var/www/paceven
+            sudo chown -R www-data:www-data /var/www/paceven
+            sudo chmod -R 755 /var/www/paceven
+            sudo nginx -t
+            sudo systemctl reload nginx
+            rm -f /home/ubuntu/frontend.tar.gz
+          EOF
