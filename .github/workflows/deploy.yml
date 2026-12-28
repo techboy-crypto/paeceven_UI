@@ -33,9 +33,22 @@ jobs:
       - name: Configure SSH
         run: |
           mkdir -p ~/.ssh
-          printf '%s\n' "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/paceven.pem
+
+          echo "Checking SSH key..."
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/paceven.pem
+
           chmod 600 ~/.ssh/paceven.pem
-          ssh-keyscan -H "${{ secrets.EC2_HOST }}" >> ~/.ssh/known_hosts
+
+          echo "Checking key format..."
+          head -n 1 ~/.ssh/paceven.pem
+
+          echo "Checking EC2 connection..."
+          ssh-keyscan -T 10 -H "$EC2_HOST" >> ~/.ssh/known_hosts
+
+          echo "SSH configuration completed"
+        env:
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
 
       - name: Copy frontend build
         run: |
