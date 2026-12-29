@@ -15,6 +15,7 @@ import { useStoreData } from '../../context/StoreDataContext';
 import ProductCard from '../../components/ProductCard/ProductCard';
 import ProductCarousel from '../../components/ProductCarousel/ProductCarousel';
 import ProductSkeleton from '../../components/ProductSkeleton';
+import Pagination from '../../components/Pagination/Pagination';
 import QuickViewModal from '../../components/QuickView/QuickViewModal';
 import { formatShortPrice } from '../../utils/formatters';
 
@@ -800,42 +801,14 @@ export default function CategoryPage({ mode = 'catalog' }) {
           )}
 
           {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="mt-8 flex items-center justify-center gap-2">
-              {Array.from({ length: totalPages }).map((_, i) => {
-                const pageNum = i + 1;
-                return (
-                  <button
-                    key={pageNum}
-                    type="button"
-                    onClick={() => {
-                      setPage(pageNum);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className={`w-9 h-9 rounded-full text-[13px] font-semibold transition-colors cursor-pointer ${
-                      currentPage === pageNum
-                        ? 'bg-[#1B4289] text-white'
-                        : 'border border-gray-200 text-gray-700 hover:border-[#1B4289]'
-                    }`}
-                  >
-                    {pageNum}
-                  </button>
-                );
-              })}
-              {currentPage < totalPages && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPage((p) => p + 1);
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  }}
-                  className="px-4 h-9 rounded-full border border-gray-200 text-[12.5px] font-semibold text-gray-700 hover:border-[#1B4289] cursor-pointer"
-                >
-                  NEXT →
-                </button>
-              )}
-            </div>
-          )}
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(nextPage) => {
+              setPage(nextPage);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
         </div>
       </div>
 
