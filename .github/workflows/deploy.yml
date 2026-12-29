@@ -27,8 +27,8 @@ jobs:
       - name: Build React
         run: npm run build
         env:
-          VITE_API_BASE_URL: https://api.paceven.co.ke/api/v1
-          VITE_MEDIA_BASE_URL: https://api.paceven.co.ke
+          VITE_API_BASE_URL: https://paceven.co.ke/api/v1
+          VITE_MEDIA_BASE_URL: https://paceven.co.ke
 
       - name: Configure SSH
         run: |
