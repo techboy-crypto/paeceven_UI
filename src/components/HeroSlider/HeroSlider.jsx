@@ -162,22 +162,6 @@ export default function HeroSlider() {
             />
           );
         })}
-
-        {/* Directional dark navy contrast scrim so headline & CTAs remain crisp on all screens */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(90deg, rgba(4, 13, 24, 0.88) 0%, rgba(4, 13, 24, 0.64) 36%, rgba(4, 13, 24, 0.14) 68%, rgba(4, 13, 24, 0.32) 100%)',
-          }}
-        />
-        <div
-          className="absolute inset-0 lg:hidden"
-          style={{
-            background:
-              'linear-gradient(180deg, rgba(4, 13, 24, 0.58) 0%, rgba(4, 13, 24, 0.48) 55%, rgba(4, 13, 24, 0.86) 100%)',
-          }}
-        />
       </div>
 
       {/* Desktop Left / Right Slider Arrow Controls */}
