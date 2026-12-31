@@ -85,7 +85,7 @@ export default function RequestCallModal({ isOpen, onClose }) {
               required
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="+254 700 123 456"
+              placeholder="0739315099"
               className="w-full h-10 px-3.5 rounded-lg border border-gray-300 focus:border-[#1B4289] focus:ring-2 focus:ring-[#1B4289]/15 outline-none text-[13.5px]"
             />
           </div>

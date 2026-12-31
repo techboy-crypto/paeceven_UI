@@ -25,7 +25,12 @@ import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 
 export default function Header() {
-  const { categories: mainCategories } = useStoreData();
+  const {
+    categories: mainCategories,
+    contactInfo,
+    contactLoading,
+    contactError,
+  } = useStoreData();
   const [megaOpen, setMegaOpen] = useState(false);
   const [activeMegaCat, setActiveMegaCat] = useState(null);
   const currentMegaCat = activeMegaCat || mainCategories[0]?.id;
@@ -237,19 +242,30 @@ export default function Header() {
               <button
                 type="button"
                 onClick={() => setPhoneDropdownOpen((o) => !o)}
-                title="+254 700 123 456"
+                title={contactInfo?.phoneNumber || 'Contact phone'}
                 aria-label="Phone and callback options"
                 className="flex items-center gap-1 text-[13px] font-medium text-white hover:text-[#FF4800] py-2 px-2 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <Phone className="w-4 h-4" />
-                <span className="hidden 2xl:inline">+254 700 123 456</span>
+                <span className="hidden 2xl:inline">
+                  {contactLoading
+                    ? 'Loading...'
+                    : contactInfo?.phoneNumber || (contactError ? 'Unavailable' : 'Contact us')}
+                </span>
               </button>
 
               {phoneDropdownOpen && (
                 <div className="absolute right-0 top-full mt-2 w-72 bg-white text-gray-900 rounded-xl shadow-2xl border border-gray-200 p-4 z-[80] animate-fade-slide">
                   <div className="space-y-1.5 text-[13px] pb-3 border-b border-gray-100">
-                    <p className="font-bold text-gray-900 text-[14px]">+254 700 123 456</p>
-                    <p className="text-gray-600">+254 711 987 654</p>
+                    {contactLoading && !contactInfo ? (
+                      <p className="text-gray-500 text-[13px]">Loading contact details...</p>
+                    ) : contactError && !contactInfo ? (
+                      <p className="text-gray-500 text-[13px]">Unable to load contact details.</p>
+                    ) : (
+                      <p className="font-bold text-gray-900 text-[14px]">
+                        {contactInfo?.phoneNumber || 'Phone unavailable'}
+                      </p>
+                    )}
                     <p className="text-gray-500 text-[12px] pt-1">
                       Mon–Fri: 8:00 a.m – 5:30 p.m
                       <br />
@@ -271,11 +287,15 @@ export default function Header() {
                   <div className="pt-3 text-[12px] text-gray-600 space-y-1">
                     <p>
                       <span className="font-semibold text-gray-800">E-mail:</span>{' '}
-                      hello@paceven.co.ke
+                      {contactLoading && !contactInfo
+                        ? 'Loading...'
+                        : contactInfo?.emailAddress || (contactError ? 'Unavailable' : 'Not available')}
                     </p>
                     <p>
                       <span className="font-semibold text-gray-800">Address:</span>{' '}
-                      Tech Hub Plaza M2, Kimathi Way, Nairobi
+                      {contactLoading && !contactInfo
+                        ? 'Loading...'
+                        : contactInfo?.address || (contactError ? 'Unavailable' : 'Not available')}
                     </p>
                   </div>
                 </div>
