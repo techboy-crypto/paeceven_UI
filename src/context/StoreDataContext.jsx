@@ -1,8 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { apiClient, unwrapData } from '../api/client';
 import {
   mapBannerFromApi,
   mapCategoryTreeNode,
+  mapContactInfoFromApi,
   mapShortcutCategory,
 } from '../api/mappers';
 import { MAIN_CATEGORIES as FALLBACK_CATEGORIES, SHORTCUT_CATEGORIES as FALLBACK_SHORTCUTS } from '../data/categories';
@@ -35,6 +36,50 @@ export function StoreDataProvider({ children }) {
   const [promoBento, setPromoBento] = useState(FALLBACK_BENTO);
   const [brands, setBrands] = useState([]);
   const [isLoaded, setIsLoaded] = useState(false);
+
+  const [contactInfo, setContactInfo] = useState(null);
+  const [contactLoading, setContactLoading] = useState(true);
+  const [contactError, setContactError] = useState(null);
+  const lastContactFetchRef = useRef(0);
+  const isMountedRef = useRef(true);
+
+  const fetchContactInfo = useCallback(async ({ silent = false } = {}) => {
+    if (!silent && isMountedRef.current) setContactLoading(true);
+    lastContactFetchRef.current = Date.now();
+    try {
+      const res = await apiClient.get('/contact-info/');
+      if (!isMountedRef.current) return;
+      setContactInfo(mapContactInfoFromApi(unwrapData(res)));
+      setContactError(null);
+    } catch {
+      if (!isMountedRef.current) return;
+      setContactError('Unable to load contact details.');
+    } finally {
+      if (isMountedRef.current) {
+        lastContactFetchRef.current = Date.now();
+        if (!silent) setContactLoading(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    fetchContactInfo();
+
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'hidden') return;
+      if (Date.now() - lastContactFetchRef.current < 2000) return;
+      fetchContactInfo({ silent: true });
+    };
+
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    return () => {
+      isMountedRef.current = false;
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, [fetchContactInfo]);
 
   useEffect(() => {
     let cancelled = false;
@@ -144,6 +189,10 @@ export function StoreDataProvider({ children }) {
         promoBento,
         brands,
         isLoaded,
+        contactInfo,
+        contactLoading,
+        contactError,
+        refreshContactInfo: fetchContactInfo,
         findCategoryBySlug,
       }}
     >

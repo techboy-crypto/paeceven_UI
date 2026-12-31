@@ -25,7 +25,7 @@ const FALLBACK_INFO_CONTENT = {
       },
       {
         heading: 'Store Pickup',
-        body: 'Collect your order free of charge at Tech Hub Plaza M2, Kimathi Way after receiving your ready-for-pickup confirmation.',
+        body: 'Collect your order free of charge at our Nairobi pickup desk after receiving your ready-for-pickup confirmation.',
       },
       {
         heading: 'Payment Options',
@@ -53,7 +53,7 @@ const FALLBACK_INFO_CONTENT = {
     sections: [
       {
         heading: 'Nairobi Flagship Pickup Desk',
-        body: 'Tech Hub Plaza M2, Kimathi Way, Nairobi CBD. Open Monday–Friday 8:00 a.m – 5:30 p.m and Saturday 9:00 a.m – 2:30 p.m.',
+        body: 'Open Monday–Friday 8:00 a.m – 5:30 p.m and Saturday 9:00 a.m – 2:30 p.m.',
       },
       {
         heading: 'Corporate & Enterprise Desk',
@@ -90,10 +90,17 @@ const FALLBACK_INFO_CONTENT = {
 export default function InfoPage({ pageType }) {
   const { slug } = useParams();
   const key = pageType || slug || 'about';
-  const { categories: mainCategories, brands } = useStoreData();
+  const {
+    categories: mainCategories,
+    brands,
+    contactInfo,
+    contactLoading,
+    contactError,
+  } = useStoreData();
   const { showToast } = useToast();
 
   const [storeInfo, setStoreInfo] = useState(null);
+  const [storeInfoLoading, setStoreInfoLoading] = useState(true);
   const [submittingContact, setSubmittingContact] = useState(false);
   const [contactForm, setContactForm] = useState({
     name: '',
@@ -109,7 +116,10 @@ export default function InfoPage({ pageType }) {
       .then((res) => {
         if (!cancelled) setStoreInfo(unwrapData(res));
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setStoreInfoLoading(false);
+      });
     return () => {
       cancelled = true;
     };
@@ -209,6 +219,13 @@ export default function InfoPage({ pageType }) {
   }
 
   if (key === 'contact') {
+    const resolvedAddress = contactInfo?.address || storeInfo?.address || '';
+    const resolvedPhone =
+      contactInfo?.phoneNumber ||
+      (Array.isArray(storeInfo?.phones) ? storeInfo.phones.filter(Boolean).join(' / ') : '');
+    const resolvedEmail = contactInfo?.emailAddress || storeInfo?.email || '';
+    const isFetchingContact = contactLoading && storeInfoLoading;
+
     return (
       <main className="dt-container py-6">
         <nav className="flex items-center gap-1.5 text-[12.5px] text-gray-500 mb-4">
@@ -308,14 +325,28 @@ export default function InfoPage({ pageType }) {
                 <MapPin className="w-5 h-5 text-[#AC2629] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-gray-900">Address</p>
-                  <p>{storeInfo?.address || 'Tech Hub Plaza M2, Kimathi Way, Nairobi CBD'}</p>
+                  <p>
+                    {resolvedAddress ||
+                      (isFetchingContact
+                        ? 'Loading...'
+                        : contactError
+                        ? 'Unable to load address'
+                        : 'Not available')}
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
                 <Phone className="w-5 h-5 text-[#AC2629] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-gray-900">Phone</p>
-                  <p>{storeInfo?.phones?.join(' / ') || '+254 700 123 456 / +254 711 987 654'}</p>
+                  <p>
+                    {resolvedPhone ||
+                      (isFetchingContact
+                        ? 'Loading...'
+                        : contactError
+                        ? 'Unable to load phone number'
+                        : 'Not available')}
+                  </p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -330,7 +361,22 @@ export default function InfoPage({ pageType }) {
                 <Mail className="w-5 h-5 text-[#AC2629] shrink-0 mt-0.5" />
                 <div>
                   <p className="font-semibold text-gray-900">Email</p>
-                  <p>{storeInfo?.email || 'hello@paceven.co.ke'}</p>
+                  {resolvedEmail ? (
+                    <a
+                      href={`mailto:${resolvedEmail}`}
+                      className="hover:text-[#AC2629] transition-colors"
+                    >
+                      {resolvedEmail}
+                    </a>
+                  ) : (
+                    <p>
+                      {isFetchingContact
+                        ? 'Loading...'
+                        : contactError
+                        ? 'Unable to load email address'
+                        : 'Not available'}
+                    </p>
+                  )}
                 </div>
               </div>
             </div>

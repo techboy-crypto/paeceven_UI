@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, Facebook, Instagram, Linkedin, Twitter, Youtube } from 'lucide-react';
+import { useStoreData } from '../../context/StoreDataContext';
 
 const FOOTER_COLUMNS = [
   {
@@ -39,10 +40,24 @@ const FOOTER_COLUMNS = [
 
 export default function Footer() {
   const [openMobileId, setOpenMobileId] = useState('my-account');
+  const { contactInfo, contactLoading, contactError } = useStoreData();
 
   const toggleSection = (id) => {
     setOpenMobileId((prev) => (prev === id ? null : id));
   };
+
+  const addressText = contactLoading
+    ? 'Loading...'
+    : contactInfo?.address || (contactError ? 'Address unavailable' : 'Not available');
+  const phoneText = contactLoading
+    ? 'Loading...'
+    : contactInfo?.phoneNumber || (contactError ? 'Phone unavailable' : 'Not available');
+  const emailValue = contactInfo?.emailAddress || '';
+  const emailFallback = contactLoading
+    ? 'Loading...'
+    : contactError
+    ? 'Email unavailable'
+    : 'Not available';
 
   return (
     <footer className="bg-[#202224] text-white border-t border-[#55585C] mt-14">
@@ -70,18 +85,21 @@ export default function Footer() {
           <div>
             <h3 className="text-[14px] font-bold text-white mb-3.5">Contact us</h3>
             <ul className="space-y-2 text-[13px] text-white/90 leading-relaxed">
-              <li>Tech Hub Plaza M2,</li>
-              <li>Kimathi Way, Nairobi</li>
-              <li className="font-medium text-white">+254 700 123 456</li>
+              <li>{addressText}</li>
+              <li className="font-medium text-white">{phoneText}</li>
               <li>Mon–Fri 8:00a.m – 5:30p.m</li>
               <li>Sat 9:00a.m – 2:30p.m</li>
               <li>
-                <a
-                  href="mailto:hello@paceven.co.ke"
-                  className="hover:text-[#FF4800] transition-colors"
-                >
-                  hello@paceven.co.ke
-                </a>
+                {emailValue ? (
+                  <a
+                    href={`mailto:${emailValue}`}
+                    className="hover:text-[#FF4800] transition-colors"
+                  >
+                    {emailValue}
+                  </a>
+                ) : (
+                  <span>{emailFallback}</span>
+                )}
               </li>
             </ul>
           </div>
@@ -135,10 +153,21 @@ export default function Footer() {
             </button>
             {openMobileId === 'contact-us' && (
               <ul className="pt-2 pb-1 space-y-1.5 text-[13px] text-white/90">
-                <li>Tech Hub Plaza M2, Kimathi Way, Nairobi</li>
-                <li>+254 700 123 456</li>
+                <li>{addressText}</li>
+                <li>{phoneText}</li>
                 <li>Mon–Fri 8:00a.m – 5:30p.m • Sat 9:00a.m – 2:30p.m</li>
-                <li>hello@paceven.co.ke</li>
+                <li>
+                  {emailValue ? (
+                    <a
+                      href={`mailto:${emailValue}`}
+                      className="hover:text-[#FF4800] transition-colors"
+                    >
+                      {emailValue}
+                    </a>
+                  ) : (
+                    <span>{emailFallback}</span>
+                  )}
+                </li>
               </ul>
             )}
           </div>

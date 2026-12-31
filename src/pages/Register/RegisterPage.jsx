@@ -139,7 +139,7 @@ export default function RegisterPage() {
               type="tel"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              placeholder="+254 700 123 456"
+              placeholder="+0714220230"
               className="w-full h-10 px-3.5 rounded-lg border border-gray-300 text-[13.5px] outline-none focus:border-[#1B4289]"
             />
           </div>

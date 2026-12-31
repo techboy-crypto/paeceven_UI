@@ -16,7 +16,12 @@ import { useCompare } from '../../context/CompareContext';
 import { useAuth } from '../../context/AuthContext';
 
 export default function MobileMenuDrawer({ isOpen, onClose }) {
-  const { categories: mainCategories } = useStoreData();
+  const {
+    categories: mainCategories,
+    contactInfo,
+    contactLoading,
+    contactError,
+  } = useStoreData();
   const [selectedCategory, setSelectedCategory] = useState(null);
   const { wishlistCount } = useWishlist();
   const { compareCount } = useCompare();
@@ -166,7 +171,11 @@ export default function MobileMenuDrawer({ isOpen, onClose }) {
 
                   <div className="flex items-center gap-2.5 py-2.5 text-[13.5px] font-semibold text-[#1B4289]">
                     <Phone className="w-4 h-4" />
-                    <span>+254 700 123 456</span>
+                    <span>
+                      {contactLoading
+                        ? 'Loading...'
+                        : contactInfo?.phoneNumber || (contactError ? 'Unavailable' : 'Not available')}
+                    </span>
                   </div>
                 </div>
               </div>

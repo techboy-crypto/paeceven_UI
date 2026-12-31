@@ -283,3 +283,14 @@ export function mapBlogPostFromApi(post) {
       : [],
   };
 }
+
+export function mapContactInfoFromApi(data) {
+  if (!data) return null;
+  return {
+    id: data.id || null,
+    address: typeof data.address === 'string' ? data.address.trim() : '',
+    phoneNumber: typeof data.phone_number === 'string' ? data.phone_number.trim() : '',
+    emailAddress: typeof data.email_address === 'string' ? data.email_address.trim() : '',
+    updatedAt: data.updated_at || null,
+  };
+}
